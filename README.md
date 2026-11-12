@@ -18,6 +18,36 @@ The paper and machine proof are linked through `paper/theorem-map.json`, the
 paper-to-implementation and numerical-claim maps, the trust-zero theorem map,
 the axiom audit, and `PUBLICATION_MANIFEST.json`.
 
+## Independent verification and acknowledgements
+
+[Paul J. Lee (Paulee314)](https://github.com/Paulee314/erdos848/blob/f6f65081210e2de072d7a33fe6ece9b702eca285/README.md)
+published an independent source rebuild and kernel-replay record for this
+proof, completed on 1 November 2026.
+
+- **Version and build:** the review used this repository at
+  `011a0d98f54fb31953a8f0896b4555a70ae56b83` with Lean `v4.30.0-rc2`.
+  It added two explicit binders to resolve the build-options issue reported in
+  [issue #1](https://github.com/crabsatellite/erdos-848-squarefree-product/issues/1).
+  The [exact patch](https://github.com/Paulee314/erdos848/blob/f6f65081210e2de072d7a33fe6ece9b702eca285/li-replay/patch.diff)
+  and its single-file manifest difference are recorded by the reviewer.
+- **Statement check:** [check_all_N.lean](https://github.com/Paulee314/erdos848/blob/f6f65081210e2de072d7a33fe6ece9b702eca285/li-replay/check_all_N.lean)
+  applies the final theorem to a separately written statement using Mathlib's
+  `Squarefree`, including diagonal pairs `a = b`.
+  The [final log](https://github.com/Paulee314/erdos848/blob/f6f65081210e2de072d7a33fe6ece9b702eca285/li-replay/final_check.log)
+  reports only `propext`, `Classical.choice`, and `Quot.sound`.
+- **Replay coverage:** the review reports compiling and replaying all 30,636
+  project modules in the final theorem's import closure.
+  [Build and replay artifacts](https://github.com/Paulee314/erdos848/tree/f6f65081210e2de072d7a33fe6ece9b702eca285/li-replay)
+  include the build log, per-group replay logs, runners, and integrity report.
+
+The review used the official Mathlib cache; Mathlib itself was not rebuilt
+or replayed. The replay tool uses the same Lean kernel, and Lee discloses
+AI-assisted execution. This is a version-specific source-rebuild and
+same-kernel replay record, not a claim of journal peer review.
+
+I thank Paul Lee for the rebuild, explicit statement check, build diagnosis,
+and inspectable verification artifacts.
+
 ## Contents
 
 - `paper/erdos_848_kernel_checked_exact_extremal_bound.tex`: manuscript source.
@@ -45,10 +75,17 @@ the axiom audit, and `PUBLICATION_MANIFEST.json`.
 
 ## Verification
 
+The byte-inventory commands below apply to the pinned proof snapshot
+`011a0d98f54fb31953a8f0896b4555a70ae56b83`. In a fresh checkout, select that
+snapshot first. This main-branch README also contains later external-verification
+notes, so its current bytes differ from the original snapshot's recorded README.
+The original publication manifest and verification history are preserved.
+
 Use the pinned manifest directly; do not run `lake update`, and do not use an
 unbounded `lake build` for this generated closure.
 
 ```powershell
+git switch --detach 011a0d98f54fb31953a8f0896b4555a70ae56b83
 python -B scripts/verify_public_repository.py
 python -B scripts/verify_paper_math_implementation.py
 python -B scripts/verify_paper_lean_correspondence.py
