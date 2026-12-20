@@ -16,9 +16,14 @@
       "sha256": "bfbeead26caa7036f84e8cf4badfe2ddce0061b0a25062c3216be395693920b7"
     },
     {
-      "bytes": 398,
+      "bytes": 11357,
+      "path": "APACHE-2.0.txt",
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    },
+    {
+      "bytes": 399,
       "path": "LICENSE.md",
-      "sha256": "c5cd74c6b70f91bec136464e9b0842a01f6c83fdd044579f9741934b43f638fa"
+      "sha256": "3d3653a1036830844c37d57dcfbc6992ba5eb14641e783c617ac7b5e1411353f"
     },
     {
       "bytes": 661,
@@ -26,9 +31,9 @@
       "sha256": "5360830b0d71588a579bf457f4edff348aff654f203582389f4ee67f2281dbef"
     },
     {
-      "bytes": 4709,
+      "bytes": 9092,
       "path": "README.md",
-      "sha256": "8e591a23d4e13a6599cce35f3d79bb572c348b92f206d5d3ab7e70dbd7cc233f"
+      "sha256": "20d230a040492794eb8bb47a779f86aa18576230ff03fa5ea8cc3fb36b04d3fd"
     },
     {
       "bytes": 3633,
@@ -153246,14 +153251,24 @@
       "sha256": "ce4c4e3d87434b9663f46de25ce34b48a0cf0d392e0a320a0787b4674a2d7b61"
     },
     {
-      "bytes": 342338,
-      "path": "paper/Li_Erdos_848_Kernel_Checked_Exact_Extremal_Bound_2026.pdf",
-      "sha256": "428a9b8a581e3c41505bc8df236a5ab48f13d1c1f59db35bcc3ba93ffabac7fb"
+      "bytes": 34614,
+      "path": "paper/Erdos848_Source_2026-12-20.zip",
+      "sha256": "f54f367dbe277f4c8427822724a988be5eaa3506cbcb868a5cbbb16826b831ca"
     },
     {
-      "bytes": 47634,
+      "bytes": 469482,
+      "path": "paper/Li_Erdos_848_Kernel_Checked_Exact_Extremal_Bound_2026.pdf",
+      "sha256": "73a99645fa3283deb0095dd73cd945d2e7f9c54bfec3e9882d2f483316351e61"
+    },
+    {
+      "bytes": 13719,
+      "path": "paper/check848.py",
+      "sha256": "97d395c36203c7f41faf5a40856d281020b5ee9977f1db52c1136db9175ecbcb"
+    },
+    {
+      "bytes": 73914,
       "path": "paper/erdos_848_kernel_checked_exact_extremal_bound.tex",
-      "sha256": "796b45b790ef8191fa8e7f4028796e23db0c6069fddb395fa8ac668bb8f7f2c0"
+      "sha256": "cbfe699284f9ad31e839dd778784a42e511f60b0d6b6ba05c9afa08eb4311c78"
     },
     {
       "bytes": 7540,
@@ -153266,14 +153281,14 @@
       "sha256": "21da8ba1b72fd59248da4248c19c31d3b9caea410695fcc692978ea92a717f26"
     },
     {
-      "bytes": 18167,
+      "bytes": 22791,
       "path": "paper/numeric-claims.json",
-      "sha256": "d72728449492a32862da43288c8001be216a146c4cacbaee450f882ec44850d7"
+      "sha256": "4ccd9c4caaf22f2ec1f4cce04088fc582b79a3aec1e1c75768d26511fc4279d8"
     },
     {
-      "bytes": 2655,
+      "bytes": 2786,
       "path": "paper/proof-contract.json",
-      "sha256": "8f62f9e298de57f72e3c1fd781d26e232aeb5453a83b45501aa24179bef55994"
+      "sha256": "e6a05e49f53c3025bbfd21e0a5901769b3a7356dc971cdaa6e656aa1dc6cfd01"
     },
     {
       "bytes": 1662,
@@ -153296,14 +153311,19 @@
       "sha256": "1016c88442a05b0f7dda853b3400f4d4cb636e8c91be6abd2eaec974a9ef4759"
     },
     {
-      "bytes": 747,
+      "bytes": 790,
       "path": "paper/reference-evidence/Erdos848Original/journal-page.meta.json",
-      "sha256": "4cf25e951bdf87bbfd5fbb8c5bd2a7eb9de1934cad743fe90e1b6f94d0dc8420"
+      "sha256": "569e1c8e4e96d2d212442a09fde442a4c0bcc582f76d3e0d8e7c8e14db551919"
     },
     {
       "bytes": 1935,
       "path": "paper/reference-evidence/Erdos848Original/journal-page.text.txt",
       "sha256": "b0a7c6e847fc02736defa16ea3ddc04a9895287795187eff8d459ab70f409b66"
+    },
+    {
+      "bytes": 2317,
+      "path": "paper/reference-evidence/Erdos848Original/source-view.txt",
+      "sha256": "55cc05e309f2a3c993a2934a48ec666bec8eea253f198896bdf09f0ed04f8d07"
     },
     {
       "bytes": 21258,
@@ -153381,9 +153401,9 @@
       "sha256": "4ed8cfd3dc631c70cba8de42ae8b8325128bcb212c2fa4612d5805340965bb25"
     },
     {
-      "bytes": 692,
+      "bytes": 547,
       "path": "paper/reference-evidence/LiProofEngine2026/proof-engine-infrastructure-manuscript.meta.json",
-      "sha256": "e09caa2b166151eef29944d865d2acd3efc6d4378b2810b512bd5529f3d9ed81"
+      "sha256": "ec6c3fa2edc26072c34521dee5fe8148927435fb8fd479bc2c0cd73e1d51be44"
     },
     {
       "bytes": 47978,
@@ -153501,9 +153521,9 @@
       "sha256": "cb0e02c101202c614ee4bb22f92931edaa2e86fe7209a21daa5f59a44be598b4"
     },
     {
-      "bytes": 742,
+      "bytes": 660,
       "path": "paper/reference-evidence/Sawhney848/preprint.meta.json",
-      "sha256": "a703fbc07fe87442b36f99b60488630cdd07583543759fec42eb4457266de7f5"
+      "sha256": "048f0de7ccec39fff4e83896b8f339b631a5bad86da2774db832bfb00f766936"
     },
     {
       "bytes": 360117,
@@ -153521,9 +153541,9 @@
       "sha256": "5fd0282b9c07e367d5defbef71f9a1c1ef9b35c70244313e65415f5dab1b2f96"
     },
     {
-      "bytes": 862,
+      "bytes": 780,
       "path": "paper/reference-evidence/Sothanaphan848/preprint.meta.json",
-      "sha256": "c9e3658abebaa85c250cd9298e170554dff4abc1b43ed966406c3b5790710567"
+      "sha256": "b7e07c64ddb4de661f01f8faba5d815fddc6f6c55f24c63a6b4a14aaf72449fb"
     },
     {
       "bytes": 283954,
@@ -153536,9 +153556,9 @@
       "sha256": "034e8ee36b3f218146d5479c194277aa80fcd95495c3acae5e6f3db1c9c886ad"
     },
     {
-      "bytes": 26087,
+      "bytes": 27226,
       "path": "paper/reference-evidence/_build_manifest.py",
-      "sha256": "12929e0cbd8decb338bd82bd9d62c86f1a9fe520fdea12c2750f853e5b882ace"
+      "sha256": "65af6a02f32a2aec1ac6231e27c7fc656a07e7d727bc1ff01f2708cac3e2e835"
     },
     {
       "bytes": 2886,
@@ -153546,14 +153566,14 @@
       "sha256": "84c1d60d8a5e2b712386581fb6f92c4c78b7223636acb4cc5b84b86e20de5ab7"
     },
     {
-      "bytes": 11496,
+      "bytes": 9335,
       "path": "paper/reference-evidence/citation-audit-table.csv",
-      "sha256": "b6dba0ea2dd4e46ff00baaac13cd2f4c764400d1475f1ad4b6bc450b0b863de1"
+      "sha256": "6a69d9543efea387b3153243893e160e9ac6e93abbce065347448d5cb590452d"
     },
     {
-      "bytes": 11368,
+      "bytes": 7558,
       "path": "paper/reference-evidence/citation-audit-table.md",
-      "sha256": "db4d28603eb36aa0159ced93782cf424b174d5194d7d0169b7083671d0df8f20"
+      "sha256": "e11e4475ff620534460b4cb0f869778069d547ed22c9349fdcd13fde56c8b50c"
     },
     {
       "bytes": 2188,
@@ -153561,9 +153581,9 @@
       "sha256": "8383073cc38c11f35fbb4a0573987ae2b929aa5744407d3b3cde77f3038d4926"
     },
     {
-      "bytes": 31876,
+      "bytes": 31780,
       "path": "paper/reference-evidence/manifest.json",
-      "sha256": "a174d8e2ca2c45e0cbfdf5e087a1d7d9bd356bb224465d3295056e6e08f2d706"
+      "sha256": "246a3f6b424fbd4ddac1fff3e063c93fe10674b361f1e5a4fc68ee29f4c828e2"
     },
     {
       "bytes": 2160,
@@ -153636,9 +153656,9 @@
       "sha256": "66989e4c09b3584b7a0760f8f2c6d99abc4f72b4f169c80996f53f07f9b26f12"
     },
     {
-      "bytes": 12089,
+      "bytes": 12114,
       "path": "scripts/test_publication_contract.py",
-      "sha256": "61e273f1543104fcd64a6f85e64e7a1f44323e5f61b5bdaeb933a1dbea2fb76c"
+      "sha256": "b462248f46471e9c9d77c7eb7795d24f97f6f59508e5b0316628738025dda1e3"
     },
     {
       "bytes": 6821,
@@ -153690,17 +153710,21 @@
   "main_theorem": "Erdos848.PaperGeneratedCertificateProvider.all_N",
   "package_role": "clean-public-kernel-source",
   "paper": {
+    "arithmetic_checker": {
+      "path": "paper/check848.py",
+      "sha256": "97d395c36203c7f41faf5a40856d281020b5ee9977f1db52c1136db9175ecbcb"
+    },
     "math_implementation": {
       "path": "paper/math-implementation-map.json",
       "sha256": "21da8ba1b72fd59248da4248c19c31d3b9caea410695fcc692978ea92a717f26"
     },
     "numeric_claims": {
       "path": "paper/numeric-claims.json",
-      "sha256": "d72728449492a32862da43288c8001be216a146c4cacbaee450f882ec44850d7"
+      "sha256": "4ccd9c4caaf22f2ec1f4cce04088fc582b79a3aec1e1c75768d26511fc4279d8"
     },
     "pdf": {
       "path": "paper/Li_Erdos_848_Kernel_Checked_Exact_Extremal_Bound_2026.pdf",
-      "sha256": "0393dbbbb641c7de220529e438ed59d2b25d2c28912e43010bdba5c0ca911f2a"
+      "sha256": "73a99645fa3283deb0095dd73cd945d2e7f9c54bfec3e9882d2f483316351e61"
     },
     "proof_components": {
       "path": "paper/lean-proof-components.json",
@@ -153708,24 +153732,33 @@
     },
     "proof_contract": {
       "path": "paper/proof-contract.json",
-      "sha256": "5904bde695b066ff266fb93fb9c8e2b44c4258339b90edbb85d7041a9e904474"
+      "sha256": "e6a05e49f53c3025bbfd21e0a5901769b3a7356dc971cdaa6e656aa1dc6cfd01"
     },
     "reference_evidence": {
       "path": "paper/reference-evidence/manifest.json",
-      "sha256": "a174d8e2ca2c45e0cbfdf5e087a1d7d9bd356bb224465d3295056e6e08f2d706"
+      "sha256": "246a3f6b424fbd4ddac1fff3e063c93fe10674b361f1e5a4fc68ee29f4c828e2"
     },
     "references": {
       "path": "paper/references.bib",
       "sha256": "e3d313ed91d43e15b688acfd500870de67baa16176fddfefe85902784695d66d"
     },
+    "reviewed_source_archive": {
+      "path": "paper/Erdos848_Source_2026-12-20.zip",
+      "sha256": "f54f367dbe277f4c8427822724a988be5eaa3506cbcb868a5cbbb16826b831ca"
+    },
     "tex": {
       "path": "paper/erdos_848_kernel_checked_exact_extremal_bound.tex",
-      "sha256": "d98eee9e9a3259301c02738742fab35eddaaa45f99e40078c893f10d2d4fc5ed"
+      "sha256": "cbfe699284f9ad31e839dd778784a42e511f60b0d6b6ba05c9afa08eb4311c78"
     },
     "theorem_map": {
       "path": "paper/theorem-map.json",
       "sha256": "968c626c9da9bd59ccd1f7285b43a9c486a9f0ed46039485dca8823172138695"
     }
+  },
+  "paper_revision": {
+    "date": "2026-12-20",
+    "lean_tree": "6b9794fafddd3e7780c6a10a442f2e4e9dc73c1a",
+    "previous_verified_proof_snapshot": "011a0d98f54fb31953a8f0896b4555a70ae56b83"
   },
   "policy_sha256": "7edc37d95f346510e37f489a6934260a666f6fafb66a44276d2cabe0c1be0fda",
   "proof_contract_version": "erdos-848-all-n-four-range-v1",

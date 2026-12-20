@@ -89,9 +89,9 @@ BIB_FIELD_ORDER = (
 SEMANTIC_REVIEWS = {
     "Erdos848Original": (
         "direct",
-        "The pinned journal record identifies Erdos's original problem article and its bibliographic provenance.",
+        "The journal record identifies the article. The second part of problem 23 on page 239 gives the shifted product condition and the class 7 modulo 25.",
         "The manuscript cites that article only when identifying the original extremal question and then states the problem explicitly.",
-        "The citation establishes source attribution; every mathematical formulation used later is restated and proved within the manuscript.",
+        "The cited question supplies the construction. The diagonal convention is explicit in Sawhney and in this paper.",
     ),
     "Sawhney848": (
         "direct",
@@ -102,7 +102,7 @@ SEMANTIC_REVIEWS = {
     "Sothanaphan848": (
         "direct",
         "The pinned preprint states the same extremal problem and the explicit threshold N >= 2.64 times 10^17.",
-        "The manuscript uses the citation solely for that explicit predecessor threshold and its quantitative inputs.",
+        "Only the predecessor threshold is invoked. The new proof does not assume its estimates.",
         "The source does not cover the range below its threshold or establish the present exact all-N result.",
     ),
     "PracharSquarefreeAP": (
@@ -124,9 +124,9 @@ SEMANTIC_REVIEWS = {
         "The source supports the prime-count input; the residue-class union bound and final numerical substitution remain part of this proof.",
     ),
     "DusartPrimes": (
-        "direct",
+        "background",
         "The pinned arXiv record identifies Dusart's explicit estimates for functions over primes without the Riemann hypothesis.",
-        "The manuscript cites it together with Rosser--Schoenfeld for the explicit prime-count input in the medium-prime bound.",
+        "Background on explicit prime estimates only. The numerical inequality used here comes from Rosser and Schoenfeld (3.6).",
         "The citation does not supply the Hall reduction or the paper's residue-class calculation.",
     ),
     "HelfgottPlatt": (
@@ -191,7 +191,7 @@ CHECK_SPECS = {
         "source_title": ("Some of my favourite problems in various branches of combinatorics", 2, 0),
         "source_author": ("Paul Erdös", 1),
         "source_year": ("1993-12-01", 1),
-        "claim_context": ("At the meeting in Catania", 1),
+        "claim_context": ("Problem 23, p. 239", 2),
     },
     "Sawhney848": {
         "source_title": ("ON A", 1),
@@ -374,6 +374,20 @@ def find_exact_block(
 
 
 def prepare_active_metadata() -> None:
+    # The journal landing page gives the issue metadata. Its abstract
+    # alone does not contain the shifted-product question.
+    ed = BASE / "Erdos848Original"
+    view = ed / "source-view.txt"
+    view.write_text((ed / "journal-page.text.txt").read_text(encoding="utf-8").rstrip()
+        + "\nProblem 23, p. 239 (second question), transcription with normalized mathematics\n"
+        + "Assume next that a_i a_j + 1 is never squarefree. This is satisfied if a_i = 7 (mod 25). Is this sequence maximal?\n"
+        + "Journal scan https://lematematiche.dmi.unict.it/index.php/lematematiche/article/download/587/555, page 9 of 10, SHA256 bbf669b3ef3885fffa50830845aa6633c1673476462fb0e6a6f67a37478d3ff9\n",
+        encoding="utf-8")
+    meta_path = ed / "journal-page.meta.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta.update(text_file=view.name, text_lines=len(view.read_text(encoding="utf-8").splitlines()),
+                html_text_extractor="HTML text plus separately identified transcription of the journal scan, p. 239")
+    meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     saw_dir = BASE / "Sawhney848"
     saw_text = saw_dir / "source-view.txt"
     saw_text.write_text(

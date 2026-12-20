@@ -161,7 +161,7 @@
         "p\\in\\{2,3,7\\}",
         "7<p\\leq N/55",
         "p>N/55",
-        "upper bound $17/1225$",
+        "full-period upper bound $17/1225$",
         "\\frac{1+19601/49}{\\FiveMillion}"
       ],
       "lean": [
@@ -502,7 +502,7 @@
       "paper_exact": [
         "Use split $120$",
         "840^4\\leq\\FiveHundredBillion",
-        "explicit sieve over primes up to $47$"
+        "the first $47$ primes, ending at $211$"
       ],
       "lean": [
         {
@@ -516,6 +516,10 @@
         {
           "path": "lean4/Erdos848/TailHighUnboundedData.lean",
           "exact": "primeProfile := .p47"
+        },
+        {
+          "path": "lean4/Erdos848/TailPrimeAnchoredSieve.lean",
+          "exact": "173, 179, 181, 191, 193, 197, 199, 211]"
         }
       ]
     },
@@ -595,6 +599,170 @@
         {
           "path": "lean4/Erdos848/TailHighUnboundedData.lean",
           "exact": "oneOddCellDivisor := 3_643"
+        }
+      ]
+    },
+    {
+      "id": "mixed-incomplete-period",
+      "paper_exact": [
+        "\\frac{19601}{49N}",
+        "\\frac{29203}{147N}"
+      ],
+      "lean": [
+        {
+          "path": "lean4/Erdos848/TailGlobalMixedSmallPeriodic.lean",
+          "exact": "17 / 1225 + 19601 / (49 * N)"
+        },
+        {
+          "path": "lean4/Erdos848/TailGlobalMixedSmallPeriodic.lean",
+          "exact": "19 / 3675 + 29203 / (147 * N)"
+        }
+      ]
+    },
+    {
+      "id": "mixed-parity-split",
+      "paper_exact": [
+        "\\frac{\\rho_7}{5}",
+        "\\frac{\\rho_7}{6}"
+      ],
+      "lean": [
+        {
+          "path": "lean4/Erdos848/TailGlobalMixedDegree.lean",
+          "exact": "fiveMillionOddRoot7Envelope / 5"
+        },
+        {
+          "path": "lean4/Erdos848/TailGlobalMixedDegree.lean",
+          "exact": "fiveMillionOddRoot7Envelope / 6"
+        }
+      ]
+    },
+    {
+      "id": "degree-19",
+      "paper_exact": [
+        "\\frac{1203917131975}{1881679721922}",
+        "\\frac{267544043986}{313613286987}",
+        "5569/250000",
+        "0.0045N"
+      ],
+      "lean": [
+        {
+          "path": "lean4/Erdos848/TailTwentyMillionDegree19.lean",
+          "exact": "1203917131975 : Rat) / 1881679721922"
+        },
+        {
+          "path": "lean4/Erdos848/TailTwentyMillionDegree19.lean",
+          "exact": "267544043986 : Rat) / 313613286987"
+        },
+        {
+          "path": "lean4/Erdos848/TailTwentyMillionDegree19.lean",
+          "exact": "(5569 : Rat) / 250000"
+        },
+        {
+          "path": "lean4/Erdos848/TailTwentyMillionDegree19.lean",
+          "exact": "(4_500_000 : Rat) * N"
+        }
+      ]
+    },
+    {
+      "id": "twenty-million-ten-comparisons",
+      "paper_exact": [
+        "9937",
+        "25289550 & 0 & 8685 & 10006474",
+        "705249 & 3 & 29459 & 10177869"
+      ],
+      "lean": [
+        {
+          "path": "lean4/Erdos848/TailTwentyMillionKernelClose.lean",
+          "exact": "theorem twentyMillionKernelBranchTotal_lt_target"
+        },
+        {
+          "path": "lean4/Erdos848/TailTwentyMillionKernelClose.lean",
+          "exact": "cases branch <;>"
+        },
+        {
+          "path": "lean4/Erdos848/TailTwentyMillionKernelClose.lean",
+          "exact": "twentyMillionKernelTerminalCertificate_of_branch"
+        }
+      ]
+    },
+    {
+      "id": "unbounded-three-pivot-normalization",
+      "paper_exact": [
+        "R-3A=\\frac{22802561627}{64312500000000000000}",
+        "$A<R/3$",
+        "$3\\tau_z/25+R/2$"
+      ],
+      "lean": [
+        {
+          "path": "lean4/Erdos848/TailHighVariableActualTail.lean",
+          "exact": "2 * squareEnvelope / 25 + rootEnvelope / 3"
+        },
+        {
+          "path": "lean4/Erdos848/TailHighVariableActualTail.lean",
+          "exact": "3 * squareEnvelope / 25 + rootEnvelope / 2"
+        }
+      ]
+    },
+    {
+      "id": "hybrid-support-count-and-mass",
+      "paper_exact": [
+        "4+K/3026",
+        "4\\cdot 2^{k+1}",
+        "\\lfloor N/25\\rfloor+2"
+      ],
+      "lean": [
+        {
+          "path": "lean4/Erdos848/TailHybridPaperRootHighCount.lean",
+          "exact": "4 * 2 ^ (supportLength + 1)"
+        },
+        {
+          "path": "lean4/Erdos848/TailHybridPaperRootHighCount.lean",
+          "exact": "(N / 25 + 2 : Nat)"
+        },
+        {
+          "path": "lean4/Erdos848/TailHybridPaperRootHighCount.lean",
+          "exact": "4 + (regime.rootTarget supportLength : Rat) / 3026"
+        }
+      ]
+    },
+    {
+      "id": "hybrid-both-bases-and-rounding",
+      "paper_exact": [
+        "$R/3$",
+        "actualHybridPaperHighPoints"
+      ],
+      "lean": [
+        {
+          "path": "lean4/Erdos848/TailHybridPaperRootActualRows.lean",
+          "exact": "theorem actualHybridPaperHighPoints"
+        },
+        {
+          "path": "lean4/Erdos848/TailHybridPaperRootActualRows.lean",
+          "exact": "regime.rootEnvelope / 3"
+        }
+      ]
+    },
+    {
+      "id": "forty-million-prime-split",
+      "paper_exact": [
+        "$p>N/55$"
+      ],
+      "lean": [
+        {
+          "path": "lean4/Erdos848/TailFortyMillionActualTail.lean",
+          "exact": "N pivot (N / 55)"
+        }
+      ]
+    },
+    {
+      "id": "high-qr-prime-split",
+      "paper_exact": [
+        "$p>N/125$"
+      ],
+      "lean": [
+        {
+          "path": "lean4/Erdos848/TailHighQrRootEnvelopeCertificate.lean",
+          "exact": "def highQrSplit : Nat := 125"
         }
       ]
     }

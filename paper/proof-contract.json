@@ -4,9 +4,9 @@
   "claim_status": "complete",
   "manuscript_kind": "complete-all-n-paper-proof-with-kernel-replayed-generated-finite-certificates",
   "tex_path": "paper/erdos_848_kernel_checked_exact_extremal_bound.tex",
-  "tex_sha256": "796b45b790ef8191fa8e7f4028796e23db0c6069fddb395fa8ac668bb8f7f2c0",
+  "tex_sha256": "cbfe699284f9ad31e839dd778784a42e511f60b0d6b6ba05c9afa08eb4311c78",
   "pdf_path": "paper/Li_Erdos_848_Kernel_Checked_Exact_Extremal_Bound_2026.pdf",
-  "pdf_sha256": "428a9b8a581e3c41505bc8df236a5ab48f13d1c1f59db35bcc3ba93ffabac7fb",
+  "pdf_sha256": "73a99645fa3283deb0095dd73cd945d2e7f9c54bfec3e9882d2f483316351e61",
   "theorem_map_path": "paper/theorem-map.json",
   "theorem_map_sha256": "968c626c9da9bd59ccd1f7285b43a9c486a9f0ed46039485dca8823172138695",
   "additional_artifacts": [
@@ -16,7 +16,7 @@
     },
     {
       "path": "paper/numeric-claims.json",
-      "sha256": "d72728449492a32862da43288c8001be216a146c4cacbaee450f882ec44850d7"
+      "sha256": "4ccd9c4caaf22f2ec1f4cce04088fc582b79a3aec1e1c75768d26511fc4279d8"
     },
     {
       "path": "paper/math-implementation-map.json",
@@ -28,11 +28,15 @@
     },
     {
       "path": "paper/reference-evidence/manifest.json",
-      "sha256": "a174d8e2ca2c45e0cbfdf5e087a1d7d9bd356bb224465d3295056e6e08f2d706"
+      "sha256": "246a3f6b424fbd4ddac1fff3e063c93fe10674b361f1e5a4fc68ee29f4c828e2"
     },
     {
       "path": "paper/reference-evidence/artifact-sha256.json",
       "sha256": "84c1d60d8a5e2b712386581fb6f92c4c78b7223636acb4cc5b84b86e20de5ab7"
+    },
+    {
+      "path": "paper/check848.py",
+      "sha256": "97d395c36203c7f41faf5a40856d281020b5ee9977f1db52c1136db9175ecbcb"
     }
   ],
   "scope": {

@@ -18,6 +18,30 @@ The paper and machine proof are linked through `paper/theorem-map.json`, the
 paper-to-implementation and numerical-claim maps, the trust-zero theorem map,
 the axiom audit, and `PUBLICATION_MANIFEST.json`.
 
+## December 2026 paper revision
+
+- [Read the revised article (PDF, 24 pages)](paper/Li_Erdos_848_Kernel_Checked_Exact_Extremal_Bound_2026.pdf)
+- [Download the matching TeX, bibliography and Python checker](paper/Erdos848_Source_2026-12-20.zip)
+- [Paper archive and previous versions](https://doi.org/10.5281/zenodo.21701047)
+
+The revision supplies the support enumeration in Lemma 4.3, corrects the
+incomplete-period and parity estimates in Proposition 4.5, proves the degree
+estimate used in Lemma 5.5 and gives all ten comparisons for Theorem 5.6.
+It also explains how the quotient covers and the three-pivot bounds enter the
+larger intervals. The extremal statement and the Lean source tree are unchanged.
+
+Extract the ZIP and run `python -B check848.py` in that directory with Python
+3.10 or later. The checker reads the accompanying English TeX, compares the
+enumerated maxima with the paper and recomputes 180 interval comparisons.
+The large colouring and counting certificates are checked in Lean.
+The article, TeX and bibliography are available under CC BY 4.0.
+The checker and Lean sources are available under Apache 2.0.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Article PDF | `73a99645fa3283deb0095dd73cd945d2e7f9c54bfec3e9882d2f483316351e61` |
+| Source ZIP | `f54f367dbe277f4c8427822724a988be5eaa3506cbcb868a5cbbb16826b831ca` |
+
 ## Independent verification and acknowledgements
 
 [Paul J. Lee (Paulee314)](https://github.com/Paulee314/erdos848/blob/f6f65081210e2de072d7a33fe6ece9b702eca285/README.md)
@@ -75,26 +99,45 @@ and inspectable verification artifacts.
 
 ## Verification
 
-The byte-inventory commands below apply to the pinned proof snapshot
-`011a0d98f54fb31953a8f0896b4555a70ae56b83`. In a fresh checkout, select that
-snapshot first. This main-branch README also contains later external-verification
-notes, so its current bytes differ from the original snapshot's recorded README.
-The original publication manifest and verification history are preserved.
+Use a clean Git checkout and start at the repository root. The source
+inventory and cache installer check Git metadata. The current manifest binds
+the article and checker linked above. For the historical version cited in
+the article, see the [fixed proof snapshot](https://github.com/crabsatellite/erdos-848-squarefree-product/tree/011a0d98f54fb31953a8f0896b4555a70ae56b83).
+That snapshot contains the same Lean files and an earlier manuscript.
 
-Use the pinned manifest directly; do not run `lake update`, and do not use an
-unbounded `lake build` for this generated closure.
+### Check the current article and source tree
 
 ```powershell
-git switch --detach 011a0d98f54fb31953a8f0896b4555a70ae56b83
+python -B paper/check848.py
 python -B scripts/verify_public_repository.py
 python -B scripts/verify_paper_math_implementation.py
 python -B scripts/verify_paper_lean_correspondence.py
 python -B scripts/verify_paper_lean_numbers.py
 python -B scripts/verify_reference_evidence.py --require-cited-coverage --require-entry-checks
 python -B scripts/verify_four_range_paper_arithmetic.py
+```
+
+### Build the proof from source
+
+Keep the pinned toolchain and dependency manifest. The generated closure is
+large. Use the bounded builder below, which invokes Lean in the Lake
+environment. A project-wide Lake build with the project's stricter implicit
+variable settings requires the two explicit binders documented above.
+The original snapshot and its release cache retain the original source bytes.
+
+```powershell
+Push-Location lean4
+try {
+    lake exe cache get
+    if ($LASTEXITCODE -ne 0) { throw "Mathlib dependency preparation failed" }
+} finally {
+    Pop-Location
+}
 python -B scripts/build_generated_certificate.py --kind generic --module-prefix Erdos848 --generic-target Erdos848.PaperGeneratedCertificateProvider --workers 2 --max-active-leaves 2 --max-memory-mib 15360 --final-max-memory-mib 32768 --core-max-memory-mib 32768 --leaf-timeout-seconds 1800 --final-timeout-seconds 7200 --core-timeout-seconds 3600 --preflight-leaves 0 --stage all
 python -B scripts/run_kernel_gates.py --memory-mib 32768
 ```
+
+### Use the Windows cache instead of building the project modules
 
 The precompiled cache was produced at tag `v1.0.5-kernel`, commit
 `bb8e1b10b0066639ee3440ba983c3f9774667d42`.  The installer accepts that exact
@@ -122,7 +165,7 @@ The only accepted logical dependencies are `propext`, `Classical.choice`, and
 `Quot.sound`.  There is no project axiom, `sorry`, `admit`, `native_decide`,
 or compiler-trust escape in the publication closure.
 
-This tree was materialized from internal source commit `dc501cb3ff93c785c7921d98dcca5e3a24ec0f11`.
+The original proof tree was materialized from internal source commit `dc501cb3ff93c785c7921d98dcca5e3a24ec0f11`.
 
 ## Licensing
 

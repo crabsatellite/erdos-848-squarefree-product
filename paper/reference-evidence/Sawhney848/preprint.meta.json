@@ -11,6 +11,6 @@
   "artifact_file": "preprint.pdf",
   "text_file": "source-view.txt",
   "text_lines": 251,
-  "pdf_text_extractor": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\MiKTeX\\miktex\\bin\\x64\\pdftotext.EXE",
+  "pdf_text_extractor": "pdftotext",
   "sha256_text_view": "5fd0282b9c07e367d5defbef71f9a1c1ef9b35c70244313e65415f5dab1b2f96"
 }

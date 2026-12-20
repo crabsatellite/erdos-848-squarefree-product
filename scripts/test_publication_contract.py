@@ -32,6 +32,7 @@ FIXTURE_FILES = [
     "paper/lean-proof-components.json",
     "paper/numeric-claims.json",
     "paper/math-implementation-map.json",
+    "paper/check848.py",
     "paper/references.bib",
     "paper/reference-evidence/manifest.json",
     "paper/reference-evidence/artifact-sha256.json",

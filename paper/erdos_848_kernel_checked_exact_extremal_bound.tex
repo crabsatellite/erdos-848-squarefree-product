@@ -1,5 +1,9 @@
 \documentclass[11pt]{article}
 
+\usepackage[T1,OT1]{fontenc}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\DeclareTextCommand{\textunderscore}{OT1}{{\fontencoding{T1}\fontfamily{lmtt}\selectfont\char95}}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{tabularx}
@@ -45,57 +49,62 @@
 
 \title{\textbf{The Exact Extremal Bound\\
 in Erd\H{o}s Problem 848}}
-\author{Alex Chengyu Li\\[3pt]
-\small Independent Researcher, Tokyo, Japan}
-\date{August 2026}
-
+\author{Alex Chengyu Li}
+\date{20 December 2026}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\QQ}{\mathbb Q}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-For $N\geq1$, let $A\subseteq[1,N]$ satisfy the condition that $ab+1$ is
-nonsquarefree for every $a,b\in A$, with $a=b$ allowed.  We prove the sharp
-bound
-\[
- |A|\leq \left\lfloor\frac{N+18}{25}\right\rfloor,
-\]
-with equality attained by the elements of the progression $7\pmod {25}$ in
-$[1,N]$.  Earlier work established the same formula only above a large
-threshold.  Our proof converts the extremal problem, by an exact Hall
-equivalence, into a completion inequality relative to the progression
-$7\pmod {25}$.  A prefix-compatible colouring controls all
-$N\leq5\cdot10^6$ simultaneously.  Beyond this point, square-divisor
-estimates first eliminate defects supported on the competing progression
-$18\pmod {25}$ and then force every remaining defect to contain a large
-residual set.  A valuation and residue decomposition supplies bounded pivot
-configurations; finite-prime counts and spacing between solutions of a
-transformed quadratic equation rule out each configuration.  The resulting
-interval estimates are uniform, and a final monotone argument controls the
-unbounded tail.  All finite inequalities and witnesses are exact, and the
-complete theorem is formally verified in Lean~4.
+How many integers can we choose from $1,\ldots,N$ if every product of two
+chosen integers, increased by one, must have the square of a prime as a factor?
+The condition applies to $ab+1$ with $a=b$ allowed.
+Choosing all integers congruent to $7$ modulo $25$ gives
+$\lfloor(N+18)/25\rfloor$ elements. We prove that this is the maximum
+for every positive integer $N$, completing the range below earlier
+large-$N$ results. We compare a competing set with the construction by
+counting how many of its elements must be lost to accommodate the
+competitor. Through five million a single family of colourings gives
+the requisite count. Above this point, a matching handles the
+progression $18\bmod25$. A counterexample would require
+many elements outside both progressions. Selecting a few of these
+elements imposes simultaneous square-divisibility constraints that
+force the set below the proposed maximum. This is a computer-assisted
+proof. We specify the finite counts and the interval estimates, give
+their numerical comparisons and identify the Lean~4 proofs that
+certify the required bounds.
 \end{abstract}
 
 \section{Introduction}
 
-Write
+An integer is \emph{squarefree} if no square of a prime divides it.
+Call a set $A\subseteq[1,N]=\{1,\ldots,N\}$ \emph{admissible} if $ab+1$
+is nonsquarefree for every $a,b\in A$, including equal choices.
+For instance, $7^2+1=50$ and $18^2+1=325$ are divisible by $25$.
+Either integer may be chosen by itself, yet they cannot be chosen
+together since $7\cdot18+1=127$ is prime.
+
+Erd\H{o}s records the question of S\'ark\"ozy and himself in
+Problem~23, p.~239 of \cite{Erdos848Original}. In the second question
+there, is the following set as large as possible?
 \[
-  \CN=\{n\in[1,N]:n\equiv7\pmod {25}\}.
+ \CN=\{n\in[1,N]:n\equiv7\pmod {25}\}.
 \]
-The quantifiers in the problem include the diagonal case $a=b$.  Moreover,
+The first positive term is 7 and the step is 25, so for every positive integer $N$,
+including $N<7$,
 \begin{equation}\label{eq:sharp-cardinality}
  |\CN|=\left\lfloor\frac{N+18}{25}\right\rfloor.
 \end{equation}
-Erd\H{o}s and S\'ark\"ozy asked whether this construction is extremal
-\cite{Erdos848Original}.  Sawhney proved the assertion for all sufficiently
-large $N$ by a density sieve and structural reduction
-\cite{Sawhney848}.  Sothanaphan made the asymptotic inputs explicit and
-obtained the threshold $N\geq2.64\cdot10^{17}$
-\cite{Sothanaphan848}.  We prove the exact statement
+Sawhney proved extremality for sufficiently large $N$ and described
+near-extremal sets \cite{Sawhney848}. Sothanaphan obtained the explicit
+threshold $N\geq2.64\cdot10^{17}$ \cite{Sothanaphan848}.
+The remaining question in that comparison concerns the integers below the
+threshold. Our argument proves
 \begin{equation}\label{eq:target}
-  |A|\leq|\CN|
+ |A|\leq|\CN|
 \end{equation}
-for every positive integer $N$.
-
+throughout the positive integers without taking either estimate as a premise.
 \begin{theorem}[Exact solution of Erd\H{o}s Problem 848]
 \label{thm:erdos-848-complete}
 For every integer $N\geq1$, the maximum cardinality of a set
@@ -106,65 +115,29 @@ $A\subseteq[1,N]$ for which $ab+1$ is nonsquarefree for every $a,b\in A$ is
 \]
 \end{theorem}
 
-Already at $N=18$ the two residue classes that organize the proof are
-visible.  Both singleton sets $\{7\}$ and $\{18\}$ are admissible because
-$7^2+1$ and $18^2+1$ are divisible by $25$, whereas
-$7\cdot18+1=127$ is squarefree.  The theorem says that no admissible pair
-exists.  Thus the exact problem is not merely to count one progression; it is
-to control how alternative residue classes can interact with it.
+How many terms of the progression are lost when we introduce the outsiders in $A$?
+Each outsider $b\in[1,N]\setminus\CN$ excludes every $a\in\CN$ for which $ab+1$ is squarefree.
+If each admissible group of outsiders excludes at least as many elements as it contains,
+the exchange cannot increase cardinality. Section~2 makes this criterion
+an equivalence. Section~3 constructs colourings for all prefixes through
+five million. In Section~4 we first match the progression $18\bmod25$
+into $\CN$, then show that any profitable exchange would require a
+large set of outsiders in neither progression. Section~5 selects a
+few of them as \emph{pivots}, integers whose products with every member
+restrict the rest of the set. Sections~6 and~7 extend the resulting counts
+across larger intervals. Section~8 assembles the proof.
 
-\begin{table}[ht]
-\centering
-\footnotesize
-\renewcommand{\arraystretch}{1.16}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth}Y Y Y@{}}
-\toprule
-Work & Proven range and conclusion & Structural information & Role in the exact theorem\\
-\midrule
-Sawhney (2025) &
-The class $7\bmod25$ is extremal for every $N\geq N_0$, for some
-unspecified $N_0$; a stability statement identifies the two candidate
-extremal classes. &
-The stability argument identifies the two candidate extremal classes. &
-Provides the asymptotic structure on which the exact Hall analysis is built.\\
-\addlinespace
-Sothanaphan (2026) &
-The same extremal bound holds explicitly for
-$N\geq2.64\cdot10^{17}$. &
-The threshold is explicit, but the exact theorem below it remains open. &
-Provides quantitative squarefree-progression and large-divisor estimates.\\
-\addlinespace
-This paper &
-The exact extremal value is proved for every $N\geq1$. &
-The Hall reformulation identifies the obstruction at every scale. &
-Prefix-compatible colouring, valuation--residue pivots, transformed-root
-spacing, and a monotone unbounded-tail estimate.\\
-\bottomrule
-\end{tabularx}
-\caption{Prior results and the all-$N$ theorem.}
-\label{tab:prior-work}
-\end{table}
-
-The proof has four layers.  First, an exact Hall equivalence replaces the
-extremal-set question by one inequality for a completion $H_N(B)$.  Second,
-a single interval-valued colouring simultaneously controls the entire initial
-range.  Third, beyond that range,
-matching and degree estimates force a hypothetical Hall defect into a large
-residual set.  Its $2$-adic classes, residues modulo $9$, and occasional
-fibres modulo $7^2$ or $11^2$ produce a bounded family of pivot
-configurations.  Finally, quadratic-residue restrictions on the complementary
-quotient in $bx+1=p^2m$, together with spacing between transformed roots,
-give uniform bounds on each structural interval.  The endpoint comparisons
-are exact rational inequalities, and monotonicity propagates the final one to
-all larger $N$.
-
-The squarefree-progression estimates are combined with exact residue and
-valuation information tailored to the Hall graph.  The finite data consist
-of exhaustive residue and interval certificates governed by general
-soundness theorems.
-
+\paragraph{How to read the computations.}
+The colouring, the bounds for selected pivots and the large-interval
+estimates use the accompanying Lean development as part of the proof.
+Section~9 identifies its sources and how to check them. When a bound
+uses a certificate we specify the objects counted, its hypotheses and
+how the resulting inequality is used. The appendix gives all ten numerical
+comparisons on each of the eighteen intervals starting at twenty million
+in a form that can be checked by rational arithmetic. These comparisons
+use the certified counts as inputs.
 \begin{proposition}[Sharpness]\label{prop:sharpness}
-The set $\CN$ is admissible: if $a,b\in\CN$, then $ab+1$ is not squarefree.
+The set $\CN$ is admissible. Indeed, if $a,b\in\CN$, then $ab+1$ is not squarefree.
 \end{proposition}
 
 \begin{proof}
@@ -177,8 +150,7 @@ Thus $5^2\mid ab+1$.
 
 \section{The exact Hall cut}
 
-Throughout, $N$ is a positive integer and $[1,N]=\{1,\ldots,N\}$.  An integer
-is \emph{nonsquarefree} if it is divisible by $p^2$ for some prime $p$.
+Fix a positive integer $N$.
 Join $b\in[1,N]\setminus\CN$ to $a\in\CN$ when $ab+1$ is squarefree.
 For $B\subseteq[1,N]\setminus\CN$, put
 \[
@@ -188,7 +160,7 @@ and
 \[
   \TN(B)=\CN\setminus\Gamma_N(B).
 \]
-Thus $a\in\TN(B)$ exactly when $ab+1$ is nonsquarefree for every $b\in B$.
+Thus $\TN(B)=\{a\in\CN: ab+1\text{ is nonsquarefree for all } b\in B\}$.
 Call $B$ a \emph{compatible outside set} if
 \[
  B\subseteq[1,N]\setminus\CN
@@ -197,14 +169,15 @@ Call $B$ a \emph{compatible outside set} if
 \]
 where $b=b'$ is allowed.
 
-The usual Hall condition for the squarefree-edge graph is
+For a fixed $B$, the inequality appearing in Hall's matching criterion is
 $|\Gamma_N(B)|\geq |B|$.  Since
 $|\Gamma_N(B)|=|\CN|-|\TN(B)|$, it is equivalent to
 \begin{equation}\label{eq:hall-defect}
   |B|+|\TN(B)|\leq|\CN|.
 \end{equation}
-It suffices to test compatible outside sets, since these are precisely the
-possible outside portions of an admissible set.
+We impose this condition only on compatible $B$. These are exactly
+the possible outside portions of admissible sets. A matching on the
+whole outside vertex set would impose extra inequalities.
 
 \begin{theorem}[Hall reduction]\label{thm:hall-reduction}
 If \eqref{eq:hall-defect} holds for every compatible outside set $B$, then
@@ -221,17 +194,18 @@ $A\cap\CN\subseteq\TN(B)$, whence
 \end{proof}
 
 \begin{theorem}[Hall equivalence]\label{thm:hall-equivalence}
-The Hall inequality \eqref{eq:hall-defect} is equivalent to the exact
+The Hall inequality \eqref{eq:hall-defect} for every compatible outside set is equivalent to the exact
 upper bound \eqref{eq:target}.
 \end{theorem}
 
 \begin{proof}
 The forward implication is Theorem~\ref{thm:hall-reduction}.  Conversely,
 assume \eqref{eq:target} and let $B$ satisfy the hypotheses of
-\eqref{eq:hall-defect}.  Put $A=B\cup\TN(B)$.  Products internal to $B$ are
-nonsquarefree by hypothesis; products internal to $\TN(B)$ are divisible by
-$25$; and every cross-product is nonsquarefree by the definition of
-$\TN(B)$.  Hence $A$ is admissible.  The two parts are disjoint, so
+\eqref{eq:hall-defect}.  Put $A=B\cup\TN(B)$.  For pairs inside $B$, the value $ab+1$ is nonsquarefree by hypothesis.
+For pairs inside $\TN(B)$ it is divisible by $25$. For a pair meeting
+both sets it is nonsquarefree by the definition of $\TN(B)$.
+Thus $A$ is admissible.
+The two parts are disjoint, so
 \[
  |B|+|\TN(B)|=|A|\leq|\CN|.
 \]
@@ -273,7 +247,7 @@ The diagonal hypothesis shows that every member of an admissible set belongs
 to $\mathcal D_N$, and the off-diagonal hypothesis makes the admissible set a
  clique in this graph.  Thus a proper colouring by at most $|\CN|$ colours
  implies the cardinality bound.  Here ``indexed by $\CN$'' means a map into
- $\CN$; some colours may be unused.  It is enough to specify the colouring by
+ $\CN$. Some colours may be unused.  It is enough to specify the colouring by
 interval data, because the assignment changes only at finitely many prefix
 endpoints.
 
@@ -284,7 +258,7 @@ Put $L=\FiveMillion$.  At a prefix write
  E=\mathcal D_N\setminus(U\cup V).
 \]
 For each $u\equiv7\pmod {25}$ and each $N\in[u,L]$, a state has three
-possible occupants: the anchor $u$, at most one element of $V$, and at most
+positions. They hold the anchor $u$, at most one element of $V$, and at most
 one element of $E$.  Empty non-anchor positions are recorded by zero.  The
  state is required to satisfy that every two positive occupants in different positions have
 squarefree product plus one.  Consequently no edge of the nonsquarefree graph
@@ -295,15 +269,27 @@ successive intervals form a contiguous partition of $[u,L+1)$.
 The reverse data for a candidate $x$ form another contiguous interval
 partition, beginning at $x$, the first prefix at which $x$ is present.  On
 every interval they point to an anchor state whose occupant is exactly $x$.
-Candidates in $U$ point to their own anchor;
-candidates in $V$ are indexed by their position in the progression
+Candidates in $U$ point to their own anchor.
+Candidates in $V$ are indexed by their position in the progression
 $18\bmod25$.  For $x\in E$, diagonal completeness is proved separately:
 if $x^2+1$ is nonsquarefree, then some odd prime $p\equiv1\pmod4$ satisfies
 $p^2\mid x^2+1$, and a tabulated root, verified directly modulo $p^2$, of
 $z^2\equiv-1\pmod {p^2}$ places $x$ in the indexed diagonal set.
 
 Fixing $N$ and following these reverse assignments defines a map
-$c_N:\mathcal D_N\to\CN$.  The interval-cover conditions show that $c_N$ is
+$c_N:\mathcal D_N\to\CN$.  Here is the certificate test behind this construction.
+For each anchor check its first and last endpoints, adjacency of intervals
+and the squarefreeness of $xy+1$ for every pair of different occupied
+positions. For each candidate check its reverse intervals in the same
+way, splitting at all intervening state changes of the named anchor.
+On each resulting intersection test the occupant for equality with the
+candidate. These tests suffice because the state is constant throughout
+each intersection. The proof of coverage uses $p\leq L$ from
+$p^2\leq x^2+1\leq L^2+1$, and $p\equiv1\bmod4$ follows from the
+order of $x$ modulo $p$ (the prime 2 is impossible). The data and these
+tests yield \code{colouringCertificate} in
+\code{GeneratedFiveMillionPrefixTrace/Certificate.lean}.
+The interval-cover conditions show that $c_N$ is
 defined for every diagonal candidate.  If $x\neq y$ and $c_N(x)=c_N(y)$,
 then they occupy different positions of the same anchor state, so the local
 squarefreeness proof gives $xy+1$ squarefree.  Hence $c_N$ is a proper
@@ -327,18 +313,17 @@ For a Hall completion $H_N(B)$ put
 
 For each parity, split the source $\DN$ into that parity and the target
 $\CN$ into the opposite parity.  The target block has at least the size of
-the source block: every $x\in\DN$ satisfies $x\geq18$, and
+the source block because every $x\in\DN$ satisfies $x\geq18$, and
 $x\mapsto x-11$ lies in $[1,N]$, changes the residue $18$ to $7$ modulo $25$,
 and reverses parity.  For opposite parities, $xy+1$ is odd, so the
-square prime $2$ is inactive; moreover
+prime $2$ is inactive. Also,
 $xy+1\equiv18\cdot7+1\equiv2\pmod {25}$, so $5$ is inactive.
 
-For a fixed pivot, nonsquarefree values are divided into three disjoint
-prime ranges:
+For a fixed pivot, split the primes whose squares divide a value into three ranges.
 \[
  p\leq47,\qquad 47<p\leq N/26,\qquad p>N/26.
 \]
- The following three lemmas bound the corresponding exceptional sets.
+ The contribution of a prime range means the number of points hit by at least one square in that range, divided by $N$.
 
 \begin{lemma}[Small-prime contribution]\label{lem:pure-global-small}
 Let $N\geq\FiveMillion$, let $X\subseteq[1,N]$ lie in one residue class
@@ -376,27 +361,40 @@ $47<p\leq N/26$ is at most
 \end{lemma}
 
 \begin{proof}
-The residue-class union bound gives the reciprocal-square contribution
+Each prime contributes at most $N/(50p^2)+1$ points, by the same
+congruence argument. We may replace $50$ by $25$ here. For later use set
 \[
- \frac1{25}\sum_{47<p\leq N/26}\frac1{p^2}.
+ \tau_z=\frac{3887}{10^6}+\sum_{z<p\leq47}\frac1{p^2}
+ \qquad(z=7,19,23,47),
 \]
-The reciprocal-square estimate used here is less than $3887/10^6$.  The
-endpoint term contributes $\pi(N/26)/N$, and an explicit prime-count estimate bounds
-this by $59/10^4$ for $N\geq\FiveMillion$
-\cite{RosserSchoenfeld,DusartPrimes}.  Adding the two terms proves the claim.
+where $p$ always denotes a prime. To verify the tail after 47, sieve up
+to $K=500000$ by crossing out multiples starting at each prime square.
+With $U=10^{14}$, integer division gives
+\[
+ \sum_{47<p\leq K}\lceil U/p^2\rceil+U/K
+ <3887 U/10^6 .
+\]
+The omitted terms are bounded by $\int_K^\infty t^{-2}\,dt$.
+For the endpoint errors use $\pi(x)<1.25506x/\log x$ for $x>1$
+(Rosser and Schoenfeld, (3.6) \cite{RosserSchoenfeld}, see also
+\cite{DusartPrimes} for explicit prime estimates). Here $\pi(x)$
+counts primes up to $x$. Since $\log(N/26)>12$,
+$\pi(N/26)/N<1.256/(26\cdot12)<59/10^4$.
+This proves the asserted bound.
 \end{proof}
 
 \begin{lemma}[High-prime contribution]\label{lem:pure-global-high}
 Assume in addition that $1\leq b\leq N$ and that $bx+1$ is coprime to $10$
-for every $x\in X$.  Then the contribution of primes $p>N/26$ is at most
+for every $x\in X$.  Then the proportion relative to $N$ contributed by primes $p>N/26$ is at most
 \[
  \frac{11264064/3125}{\FiveMillion}.
 \]
 \end{lemma}
 
 \begin{proof}
-Write $bx+1=p^2m$.  Since $p>N/26$, we have
-$p\geq\lfloor N/26\rfloor+1$; while $b,x\leq N$, one has
+The empty $X$ is immediate. Otherwise write $x=r+50t$ with
+$0\leq r<50$, and write $bx+1=p^2m$. Since $p>N/26$, we have
+$p\geq\lfloor N/26\rfloor+1$. Since $b,x\leq N$, we have
 \[
  bx+1\leq N^2+1
  <677\bigl(\lfloor N/26\rfloor+1\bigr)^2.
@@ -430,20 +428,67 @@ and $p_1>N/26$ yields the spacing inequality
 \[
  t_2-t_1\geq 2m(N/26).
 \]
- Summing the resulting fibre bound over the admissible $m$ and their root
- classes bounds the number of possible $t$.  The finite calculation lists
- exactly those $m$ and root classes satisfying the quadratic-residue
- conditions above, indexed by the prime-divisor set $S(b)$.
- Since the elements of $S(b)$ are distinct prime divisors of $b$,
- $\prod_{q\in S(b)}q\leq b\leq N$; hence every pivot is covered by one of
- these cases.  Applying the spacing inequality in each case gives the
- coefficient $11264064/3125$.  After division by $N$, the resulting bound is
- largest at $N=\FiveMillion$.
+The allowed $t$ have diameter at most $N/50$, so each root class
+contributes at most one point. Put $k=|S(b)|$. The constant $br+1$
+is a unit modulo $50b$. For a soluble congruence $m$ is a unit too.
+There are at most $h=8\cdot2^k$ root classes. Indeed each odd prime
+power permits at most two square roots of a unit, including the power
+of 5. There are at most four at the power of 2. To see both bounds,
+compare two roots $u,v$ using $(u-v)(u+v)$. An odd prime cannot divide
+both factors. At 2, for odd $u,v$ one factor has valuation exactly one
+unless the modulus is already 2, so $u\equiv\pm v$ modulo half the
+power of 2. The Chinese remainder theorem gives the product bound.
+
+Here are the full limits of the finite computation. Set $M=\FiveMillion$,
+$T=3020600$ and $P=\prod_{q\in S(b)}q$. The quotient $m$ is odd and
+belongs modulo 5 to one of $\{1,4\}$ and $\{2,3\}$, fixed by $br+1$.
+In $[1,676]$ either choice permits at most 135 odd integers.
+For $N\geq T2^k$ the normalized count is thus at most
+\[
+  \frac{h\cdot135}{N}\leq\frac{1080}{T}
+  <\frac{11264064/3125}{\FiveMillion}.
+\]
+Otherwise $P\leq N<T2^k$. The first nine eligible primes have product
+$20056049013>T2^9$, and each further factor is greater than 2.
+Thus $k\leq8$.
+
+For $1\leq k\leq8$ retain only the first $k-1$ primes of the increasing
+support. Write $J$ for this list and $P_*$ for its product times the
+least eligible prime larger than its last entry (use 3 for an empty list).
+For $k=0$ take $J$ empty and $P_*=1$. Then $P_*\leq P$.
+For each coset count the odd $m\leq676$ in it for which
+$m\bmod q$ is a nonzero square for every $q\in J$. Write $s$ for the
+larger count. Omitting the last prime can only increase the count.
+The following enumeration gives the table. Eligible primes are primes other than 2 and 5. The last column is the maximum of
+$hs/\max(M,P_*)$ for that length.
+\begin{quote}\small
+Start with product $u=1$ and the empty list. Start with $j=\max(k-1,0)$. If $j>0$ primes
+remain to be appended to $J$, try successive eligible primes $q$
+larger than the last one while $u q^{j+1}<T2^k$, recursing with
+$uq$ and $j-1$. At a leaf discard $P_*\geq T2^k$.
+For every retained $q$ the square test is membership in
+$\{a^2\bmod q:1\leq a<q\}$.
+\end{quote}
+The stopping test accounts for the omitted prime and is necessary for
+every extension. In particular no upper limit on $N$ is used.
+\begin{center}\small
+\begin{tabular}{rrr@{\qquad}rrr}
+\toprule
+$k$ & lists & maximum & $k$ & lists & maximum\\\midrule
+0&1&$27/125000$&5&8179&$52/78125$\\
+1&1&$27/62500$&6&2608&$48/78125$\\
+2&484&$41/78125$&7&232&$2048/22309287$\\
+3&4322&$44/78125$&8&1&$2048/646969323$\\
+4&9721&$2/3125$&&&\\\bottomrule
+\end{tabular}
+\end{center}
+These maxima suffice. The proof in \code{TailPureGlobalHigh.lean} allows an additional spacing term
+and proves the same upper bound.
 \end{proof}
 
 \begin{theorem}[Uniform pure opposite-base matching]
 \label{thm:pure-parity-matching}
-For every $N\geq\FiveMillion$, the squarefree-edge graph from $\DN$ to
+For every $N\geq\FiveMillion$, the graph of squarefree pairs from $\DN$ to
 $\CN$ has a matching saturating $\DN$.  Consequently every compatible
 $B\subseteq\DN$ satisfies \eqref{eq:hall-defect}.
 \end{theorem}
@@ -456,13 +501,14 @@ $B\subseteq\DN$ satisfies \eqref{eq:hall-defect}.
  +\frac{11264064/3125}{\FiveMillion}
  \leq\frac1{100}-\frac1{\FiveMillion}.
 \end{equation}
-Lemmas~\ref{lem:pure-global-small}--\ref{lem:pure-global-high} therefore
+Each block has at least $N/50-1$ vertices. The bound
+$N/100-1$ on bad neighbours is less than half the size of either block. Lemmas~\ref{lem:pure-global-small}--\ref{lem:pure-global-high}
 show, in each parity block and after interchanging source and target, that
 every vertex has squarefree degree greater than half of the opposite block.
-The elementary dense bipartite matching lemma now applies.  Indeed, if a
+The elementary dense bipartite matching lemma now applies.  The empty set satisfies Hall's condition. If a nonempty
 source subset has at most half the target size, the neighbourhood of any one
 of its vertices is already larger than the subset.  If it has more than half
-the target size and missed a target vertex, all neighbours of that target
+the target size and misses a target vertex, all neighbours of that target
 would lie in a source complement of size less than half the source block,
 contradicting the reverse degree bound.  Thus Hall's condition holds.  The two
 parity matchings combine
@@ -493,7 +539,7 @@ Split a nonsquarefree form $bx+1$ into the three ranges
 \[
  p\in\{2,3,7\},\qquad 7<p\leq N/55,\qquad p>N/55.
 \]
-The constants
+Write
 \[
  \tau_7=
  \frac{263529083909042886517376461184337967}
@@ -501,41 +547,127 @@ The constants
  \qquad
  \rho_7=\frac{221926420176}{12755647965025}.
 \]
- have the following meanings: $\tau_7$ bounds the reciprocal-square sum for
- primes larger than $7$, and $\rho_7$ bounds the number of admissible roots of
- the transformed equations.
-For $p\in\{2,3,7\}$, simultaneous reduction modulo $25p^2$ gives the exact
-normalized upper bound $17/1225$.  For $7<p\leq N/55$, the union bound over
-the unique relevant residue class gives $\tau_7/25$.
+The first number is the value defined in Lemma~\ref{lem:pure-global-medium}.
+We will use the second to cover the high primes and the rounding cost
+for the intermediate primes together.
 
-For $p>N/55$, write $x=r+25t$ with $r\in\{7,18\}$ and
-$bx+1=p^2m$.  The same comparison with $N^2+1$ now gives $m\leq55^2=3025$.
- There are two transformed equations.  If
-$5\nmid br+1$, then $5\nmid m$ and
+\noindent\emph{Incomplete periods.}
+Fix $r\in\{7,18\}$. The quotient coordinate in $x=r+25t$ runs over
+an initial interval of length $l\leq N/25+1$.
+For $p\in\{2,3,7\}$ the bad values of $t$ lie in one class modulo $p^2$
+or form the empty set. In the latter case adding a single class only
+increases the union. By the Chinese remainder theorem, in a period
+$W=4\cdot9\cdot49=1764$ the union has at most
+$u=1764-3\cdot8\cdot48=612$ elements. For even $b$ the square 4 is
+impossible and we use $u=1764-4\cdot8\cdot48=228$.
+Writing $l=dW+e$, $0\leq e<W$, the count is bounded by
 \[
- p^2m=(br+1)+25bt.
+ du+\min(e,u)\leq\frac uW l+u(1-u/W).
 \]
-If $5\mid br+1$, then $p\neq5$ forces $5\mid m$; writing $m=5m'$ gives
-$m'\leq605$ and, after division by $5$,
+Indeed the excess over $(u/W)e$ increases up to $e=u$ and decreases
+afterwards. Thus the full-period upper bound $17/1225$ per unit of $N$
+has an additional error term at a partial period. Dividing the preceding inequality
+by $N$ gives the following bounds, including the possible extra term in $l$,
+\begin{equation}\label{eq:period}
+ A_{\rm odd}=\frac{17}{1225}+\frac{19601}{49N},\qquad
+ A_{\rm even}=\frac{19}{3675}+\frac{29203}{147N}.
+\end{equation}
+For example, at $N=5000000$, $B=\{41\}$ is compatible since
+$41^2+1=2\cdot29^2$. For $r=7$ the three classes of $t$ are
+$0\bmod4$, $0\bmod9$, $23\bmod49$. Their union in $[0,199999]$
+has size $50000+22223+4082-5556-1021-454+114=69388$,
+exceeding $17N/1225$ by $12/49$.
+
+\noindent\emph{The two longer ranges.}
+Put $Y=\lfloor N/55\rfloor$. Each prime $7<p\leq N/55$ costs at most
+$N/(25p^2)+1$. The normalized contribution is bounded by
+$\tau_7/25+\pi(Y)/N$. For $p>N/55$ write $bx+1=p^2m$.
+As in Lemma~\ref{lem:pure-global-high}, $m\leq3025$.
+If $5\nmid br+1$, use
 \[
- p^2m'=\frac{br+1}{5}+5bt.
+ p^2m=br+1+25bt .
 \]
- We call these the normal and mod-$5$-twisted equations, respectively.
-The nonzero quadratic-residue conditions modulo the prime divisors of $b$,
-treated separately in the three even $2$-adic classes and the two odd classes,
-give the common upper bound $\rho_7/6$.
-The base progression contains at least $N/25-1$ points.  The exact margin is
+Otherwise $5\mid m$, and writing $m=5m'$ gives $m'\leq605$ and
 \[
- \frac{17}{1225}
- +\frac{\tau_7}{25}
- +\frac{\rho_7}6
- +\frac{1+19601/49}{\FiveMillion}
- <\frac1{50}-\frac1{525}.
+ p^2m'=(br+1)/5+5bt.
 \]
-The endpoint correction decreases with $N$, so subtracting all bad points
-from the base progression gives the stated degree in both directions.
+In the latter equation the constant is coprime to $5b$, since
+$25\nmid br+1$ and $br+1$ is coprime to $b$. The analogous unit
+condition holds modulo $25b$ in the first equation.
+
+Set $v=\min(3,v_2(b))$, where $v_2$ counts factors of 2.
+Use the same $M,T,S(b),k,J,P_*$ as in Lemma~\ref{lem:pure-global-high}.
+For each possible quotient the number of root classes is at most
+$h_v=2^{k+\max(1,v)}$ since the power of 5 gives at most two roots, and
+the power of 2 gives at most $1,1,2,4$ roots for $v=0,1,2,3$.
+The spacing in $t$ exceeds $2Nm_0/55$, where $m_0=m$ or $m'$ in the
+respective equations. Since $t$ has diameter at most $N/25$, a class
+allows only one point unless $m_0=1$, when it allows at most two.
+
+Count $1\leq m\leq3025$ subject to $m\equiv1\bmod 2^v$ and the
+nonzero square tests modulo all $q\in J$. The first restriction follows
+from $p^2\equiv1\bmod 2^v$ and $2^v\mid b$. Take the largest count $s_v$
+over the three separate restrictions modulo 5, namely $\{1,4\}$,
+$\{2,3\}$, and $\{0\}$. The last option tests the original $m$ and thus
+includes every case with $m=5m'$. Only one option occurs for fixed $b,r$.
+The total count for the high primes is at most $h_v(s_v+1)$.
+
+For clarity we detail the verification of the combined inequality
+\begin{equation}\label{eq:mixroots}
+ \frac{h_v(s_v+1)+\pi(Y)}{N}\leq \rho_7/d_v,
+ \qquad d_0=6,\qquad d_1=d_2=d_3=5.
+\end{equation}
+If $N\geq T2^k$, omit all the square tests. The four counts are at
+most $1210,606,304,152$, respectively, by counting residues modulo
+$5\cdot2^v$. Substituting these bounds and
+$\pi(Y)/N<1.256/(55\cdot11)$ suffices. In the other case use the list
+loop in Lemma~\ref{lem:pure-global-high}. Since $2^vP\mid b$,
+any such $N$ is at least $n=\max(M,2^vP_*)$.
+Discard $n\geq T2^k$, already covered. The remaining test for a list
+and $v$ is the following comparison by cross multiplication. Set $Z=55\cdot500000$,
+$a=\rho_7/d_v$, $C=h_v(s_v+1)$.
+\begin{enumerate}
+\item For $n<Z$ test $C+\pi(\lfloor u/55\rfloor)\leq au$ at $u=n$
+and every $u=55p$ in $(n,Z)$ for a prime $p$. Between jumps the
+left side is constant and the right side increases.
+\item Test $C\leq (a-1.256/(55\cdot13))\max(n,Z)$.
+For $N\geq Z$ this suffices by $\log(N/55)>13$ and the prime-count
+estimate above.
+\end{enumerate}
+Using the sieve already specified, the maximum of $C$ divided by the
+available integer allowance (the minimum of the right sides after
+subtracting the prime count in step 1 and rounding down in both steps)
+is, by $v$ in increasing order,
+\[
+ \frac{5440}{5703},\quad \frac{2752}{8603},\quad
+ \frac{2944}{8603},\quad \frac{3840}{8603}.
+\]
+For the fourth maximum a witness is $k=5$, $J=(7,11,13,19)$,
+with least extension 23. Then $P_*=437437$, $n=5000000$ and the
+three counts are $(14,4,7)$. Thus $C=256(14+1)=3840$.
+The allowance drops from 8604 to 8603 at $u=55\cdot90911$
+and never falls below 8603 in the two tests.
+This proves \eqref{eq:mixroots}. The same test works if the lower cutoff
+7 is increased to 19, with $\tau_{19}$ in place of $\tau_7$.
+
+\noindent\emph{Conclusion.}
+The two parity estimates are combined only at this point. Indeed
+\[
+ \frac{19}{3675}+\frac{\rho_7}{5}
+ <\frac{17}{1225}+\frac{\rho_7}{6},\qquad
+ \frac{29203}{147}<\frac{19601}{49}.
+\]
+Thus for either parity the normalized bad count is at most
+$17/1225+19601/(49N)+\tau_7/25+\rho_7/6$.
+The progression has at least $N/25-1$ points. Direct multiplication by
+positive denominators gives
+\[
+ \frac{17}{1225}+\frac{\tau_7}{25}+\frac{\rho_7}6
+ +\frac{1+19601/49}{\FiveMillion}<\frac1{50}-\frac1{525}.
+\]
+The endpoint correction decreases with $N$, which proves the degree
+bound separately for each base.
 \end{proof}
-
 \begin{corollary}[Uniform mixed residual]\label{cor:uniform-mixed-residual}
 If $N\geq\FiveMillion$ and a compatible outside set $B$ violates
 \eqref{eq:hall-defect}, then
@@ -547,12 +679,12 @@ below has more than $3809$ elements.
 \end{corollary}
 
 \begin{proof}
-Theorem~\ref{thm:pure-parity-matching} implies that $\RN(B)$ is nonempty;
-choose $b\in\RN(B)$.  Apply Proposition~\ref{prop:uniform-mixed-degree} to
+Theorem~\ref{thm:pure-parity-matching} implies that $\RN(B)$ is nonempty.
+Choose $b\in\RN(B)$.  Apply Proposition~\ref{prop:uniform-mixed-degree} to
 both base classes.  Let $d_7$ and $d_{18}$ be the resulting squarefree
 degrees.  The $\CN$-neighbours are disjoint from $\TN(B)$, and the
-$\DN$-neighbours are disjoint from $B\cap\DN$, because products internal to
-$B$ are nonsquarefree.  Combining these two facts with the strict defect and
+$\DN$-neighbours are disjoint from $B\cap\DN$, since every pair in
+$B$ has nonsquarefree product plus one.  Combining these two facts with the strict defect and
 the partition
 $B=(B\setminus\DN)\mathbin{\dot\cup}(B\cap\DN)$ gives the exact
 degree-subtraction inequality
@@ -572,7 +704,7 @@ $5\cdot3809=19045$, a contradiction.
 
 \section{Valuation classes and pivot estimates}
 
- The five valuation classes record the $2$-adic information needed by
+ In this section $E_i$ and $O_i$ are subsets of the residual set $\RN(B)$. The five valuation classes record the $2$-adic information needed by
 the congruence counts.  They are
 \[
  E_1,\ E_2,\ E_3,\ O_1,\ O_3,
@@ -585,10 +717,9 @@ where, respectively,
 Thus $E_1,E_2,E_3$ mean $v_2(x)=1$, $v_2(x)=2$, and $v_2(x)\geq3$,
 respectively, while $O_1,O_3$ are the two odd residues modulo $4$.  These five
  conditions are disjoint and exhaustive.
-Within a class we next split by the nine residues modulo $9$.  This records
-exactly when $3^2$ can divide several pivot forms simultaneously.  When a
+Within a class we next split by the nine residues modulo $9$.  This determines whether $3^2$ can divide several pivot forms simultaneously.  When a
 finer separation is required, we use fibres modulo $7^2$ or $11^2$ for the
-same reason: they control simultaneous divisibility by the next small prime
+same reason. They control simultaneous divisibility by the next small prime
 squares.
 
 \begin{lemma}[Valuation partition]\label{lem:valuation-partition}
@@ -624,9 +755,9 @@ which
 \begin{proof}
 Apply Hall's theorem to the bipartite graph whose left side is the nine
 mod-$9$ labels and whose right side consists of two copies of every mod-$49$
- residue together with one additional vertex.  A saturating matching uses the additional vertex
+ residue together with one additional vertex.  Join each label to both copies of its neighbours and to the additional vertex. A saturating matching uses the additional vertex
 at most once.  Every other matched edge has, by definition, an occupant in
-$\mathcal R$; choosing one produces eight pivots in distinct mod-$9$ cells,
+$\mathcal R$. Choose an occupant for each of eight such edges to get eight pivots in distinct mod-$9$ cells,
 with each mod-$49$ residue used at most twice.  If no saturating matching
 exists, Hall supplies $Y$ with the displayed capacity defect.
 \end{proof}
@@ -637,13 +768,9 @@ exists, Hall supplies $Y$ with the displayed capacity defect.
  H_N(B)=\RN(B)\mathbin{\dot\cup}
        \bigl(H_N(B)\cap(\CN\cup\DN)\bigr).
 \]
-Every element of $H_N(B)$ has nonsquarefree product plus one with every other
-element of $H_N(B)$: this follows from compatibility inside $B$, the
-definition of $\TN(B)$ for cross-products, and divisibility by $25$ inside
-$\TN(B)\subseteq\CN$.  Fix three pivots $P=\{p_1,p_2,p_3\}$ in the completion
+The proof of Theorem~\ref{thm:hall-equivalence} shows that $H_N(B)$ is admissible.  Fix three pivots $P=\{p_1,p_2,p_3\}$ in the completion
 and a prime cutoff $z$.  For a base point $x$, let $k(x)$ be the number of
-pivots for which $xp_i+1$ has a square-prime divisor at most $z$, and let
-$\ell(x)=3-k(x)$ count the remaining large-prime events.  Pointwise,
+pivots for which $xp_i+1$ has a divisor $q^2$ for some prime $q\leq z$, and put $\ell(x)=3-k(x)$. Each of these remaining forms has a square divisor $q^2$ with $q>z$ prime. A form may have both kinds of divisor.  Pointwise,
 \[
  1\leq \frac12\mathbf 1_{k(x)=3}
        +\frac12\mathbf 1_{k(x)\geq2}
@@ -661,10 +788,19 @@ right-hand side at least one.  Summing gives the exact three-pivot inequality
 \end{split}
 \end{equation}
 The points $x$ in the three counted sets are restricted to the base part
-$H_N(B)\cap(\CN\cup\DN)$.  The smaller ranges also use four- and six-pivot
-versions of this same double-counting principle; from twenty million onward,
-all ten cases use exactly \eqref{eq:mixed-half-decomposition}.
-
+$H_N(B)\cap(\CN\cup\DN)$. For other numbers of pivots we use the following two elementary variants.
+With $a$ pivots, let $h$ count the forms hit by small squares at a point,
+and $u$ the forms hit by large squares. Then $u\geq a-h$ and, for
+$1\leq j\leq a$,
+\[
+ 1\leq {\bf1}_{h\geq j}+\frac{u}{a-j+1}.
+\]
+For four pivots one can instead use
+$1\leq(\binom{h}{3}+u)/2$, by considering $h\leq2$, $h=3$ and $h=4$.
+The binomial term counts the four possible triple intersections with
+multiplicity. These inequalities explain why changing the selection
+also changes the finite and tail terms. From twenty million onwards
+we use \eqref{eq:mixed-half-decomposition}.
 For a case $\beta$, let $P_\beta\subseteq\RN(B)$ be its selected pivots.
 After division by $N$, the residual bound and the three terms in
 \eqref{eq:mixed-half-decomposition} give an inequality of the form
@@ -676,7 +812,7 @@ After division by $N$, the residual bound and the three terms in
 \end{equation}
 Here $L$ is the lower endpoint of the interval under consideration.
  The term $D_\beta$ bounds $|\RN(B)|/N$.  It is a diagonal bound because every
-$x\in\RN(B)\subseteq H_N(B)$ satisfies that $x^2+1$ is nonsquarefree; the
+$x\in\RN(B)\subseteq H_N(B)$ satisfies that $x^2+1$ is nonsquarefree. The
 valuation and mod-$9$ information of the selected case sharpens this count.
  Any valuation classes already known to be small contribute their explicit
  cardinality bounds to $D_\beta$.  The term $F_\beta$ comprises the first two
@@ -698,7 +834,7 @@ The Hall inequality holds for
 \begin{proof}
 Assume a strict defect.  Corollary~\ref{cor:uniform-mixed-residual} gives
  $|\RN(B)|>19046$.  This exceeds the total number removed in any of the case
- reductions below; the largest such total is $128$.  We consider the five
+ reductions below. In fact the largest such total is $128$.  We consider the five
  valuation classes in turn.
 
 First examine $E_1$.  Its mod-$9$ cells and mod-$49$ or mod-$121$ fibres
@@ -706,7 +842,7 @@ First examine $E_1$.  Its mod-$9$ cells and mod-$49$ or mod-$121$ fibres
  Under the latter assumption, the nine-cell dichotomy for $E_2$ gives either
  two occupied cells, one sufficiently occupied cell, or $|E_2|\leq10$.
  If both classes satisfy these bounds, $19$ points in $E_3$ give the next
-three-pivot configuration; otherwise $|E_3|\leq18$.  Thus all three even
+three-pivot configuration. Otherwise $|E_3|\leq18$.  Thus all three even
 classes together contribute at most
 \[
  10+10+18=38
@@ -715,30 +851,50 @@ points in the only case that reaches the odd classes.
 
 If one odd class has at most $45$ points, then at most $38+45=83$ points lie
 outside the other odd class.  The residual lower bound leaves that other
- class nonempty after its mod-$9$ cells of size at most $5$ have been removed: more than
+ class nonempty after its mod-$9$ cells of size at most $5$ have been removed. More than
 $128$ residual points and at most $83$ outside the class leave more than $45$
 inside it, whereas the nine sparse cells contain at most $9\cdot5=45$ points.
  Hence at least one mod-$9$ cell contains at least six points.  The number of
- such cells is between one and nine.  The corresponding pivot estimate is
- proved separately for each possible number, with a common estimate for six
- through nine cells.
- Otherwise both odd classes contain at least $46$ points.  In each class,
- remove every mod-$9$ cell of size at most $5$; this removes at most
-$9\cdot5=45$ points per class.  Together with the even classes, at most
-\[
- 38+45+45=128
-\]
- points have been removed, so a mod-$9$ cell of size at least six remains.
- Either the remaining dense cells contain disjoint triples, giving the
- six-pivot case, or their
-union has at most $11$ cells and yields one of the four-pivot cases.  These
- alternatives exhaust the possibilities by the nine-cell capacity
- dichotomy.
+ such cells is between one and nine.  For a single remaining odd class, counts of
+one through nine dense cells lead to the fourteen rows described below.
+If both odd classes have at least 46 points, there is a dense cell in each.
+Deleting the sparse cells costs at most $38+45+45=128$ points
+including the even classes. The two-class alternatives use the count of dense cells, their residues
+and the availability of two disjoint triples of labels. The precise
+selection implications and the bounds for the resulting pivots are
+the following computer-assisted step.
 
- In every alternative the chosen pivots lie in $H_N(B)$ and the
-corresponding finite-prime, transformed-root, and diagonal estimates give
-\eqref{eq:branch-budget} with $L=\FiveMillion$.  The strict rational
-inequality contradicts the assumed defect.
+\noindent\emph{Certificate for this interval.}
+Under the hypotheses just given, the branch exhaustion in
+\code{TailR263Exhaustion.lean} returns one of 27 records. Each bounds
+the actual residual and the two sums on the base part for the selected
+pivots, using the preceding pointwise inequalities. More explicitly,
+the seven $E_1$ records are three multiple-cell alternatives and four
+single-cell alternatives distinguished by the $49$ and $121$ fibres.
+The next three are the two $E_2$ alternatives and the $E_3$ alternative.
+For one odd class there are four records at one cell, one each at two
+through seven cells, and two each at eight and nine cells according
+to whether the assignment succeeds. The other three records are the
+two-class alternatives. The list of ceilings in
+\code{TailFiveMillionR263Terminal.lean} gives, in these groups,
+\[
+ \begin{array}{c|ccccc}
+ \text{group}& E_1&E_2&E_3&\text{one odd}&\text{two odd}\\ \hline
+ 10^6\text{ times an upper bound}&39995&39100&39750&39932&39400 .
+ \end{array}
+\]
+For example the seven-cell row adds the restricted diagonal count,
+the periodic count, the tail and the discarded points. Its sum is
+\[
+ \frac{492664032616705}{10^{17}}+\frac{110}{196\cdot25}
+ +\frac{2(55+69795)}{196\cdot5000000}
+ +\frac{\rho_7}{2}+\frac{3\tau_7}{25}+\frac{128}{5000000}
+ <\frac{39932}{10^6}.
+\]
+The finite certificate used for the first group is the
+\code{fiveSharp} field specified in Section~9. The largest of the five
+bounds is $39995/10^6<1/25-7/(25\cdot5000000)$.
+Hence the completion satisfies the Hall inequality.
 \end{proof}
 
 \begin{theorem}[The ten-to-twenty-million range]
@@ -752,30 +908,39 @@ The Hall inequality holds for
 \begin{proof}
 Again $|\RN(B)|>19046$.  Put
 \[
- c_N=\left\lfloor\frac{N-1}{1000001}\right\rfloor+1;
+ c_N=\left\lfloor\frac{N-1}{1000001}\right\rfloor+1.
 \]
-for $N<\TwentyMillion$ one has $c_N\leq20$.  More than $c_N$ points in one
+For $N<\TwentyMillion$ one has $c_N\leq20$.  More than $c_N$ points in one
 mod-$9$ cell contain a pair at distance at most $10^6$.  In $E_1$ and then
 $E_2$, the case analysis first asks whether two distinct cells have more than
 $c_N$ points, producing two close pairs and hence four pivots.  If not, it
-asks whether one cell has more than $c_N$ points, producing a three-pivot
-configuration while all other cells have size at most $c_N$.  If neither
+asks whether one cell has more than $c_N$ points, producing a triple in that cell while all other cells have size at most $c_N$.  If neither
 happens, the entire valuation class has size at most $9c_N$.  The same
 one-cell test is then applied to $E_3$.
 
  If all three even classes satisfy these bounds, their union has size at most
 $27c_N$.  The valuation partition and residual lower bound ensure that at least $91$ residual pivots remain in the two odd classes.  If one odd class
-has at most $45$ elements, the other has at least $46$; if neither does, both
- have at least $46$.  The corresponding one-class or two-class argument gives
-a three-pivot configuration.  Thus the two-dense-cell alternatives give four
-pivots, while the one-cell and odd alternatives give three, and the cases are
-exhaustive.
-
-For each of these alternatives, the selected three or four pivots give the
-same decomposition as in \eqref{eq:branch-budget}.  Direct residue
- counts give $F_\beta$, the prime-square fibres give $Q_\beta$, and the bounds
- for the remaining cells are included in $D_\beta$.  Substitution puts the total
-strictly below $1/25-7/(25N)$, so a strict defect is impossible.
+has at most $45$ elements, the other has at least $46$. If neither does, both
+ have at least $46$.  For the odd classes one again counts
+mod-$9$ cells of size at least six. The certificate has five even
+alternatives (two for each of $E_1,E_2$, one for $E_3$) and seventeen
+periodic odd alternatives as in the preceding proof.
+In \code{TailTenMillionKernelExhaustion.lean} these yield a threshold
+count or a four-pivot intersection count. The comparison in
+\code{TailTenMillionCorrectedBudget.lean} together with
+\code{TailTenMillionPeriodicBudget.lean} bounds every total by the
+two-cell $E_2$ expression
+\begin{align*}
+ &\frac{12644931}{500000000}
+ +\frac4{25}\frac{5355507302216}{165901428816123}
+ +\frac{4\cdot607}{10^7}
+ +\frac{4\tau_{23}}{25}
+ +\frac23\frac{11845571}{10^9}\\
+ &\hspace{12mm}<\frac{39945}{10^6}<\frac1{25}-\frac7{25\cdot10^7}.
+\end{align*}
+Here the first term bounds the diagonal, the next two the four
+intersections including their endpoint errors, and the last two
+the tail. This contradicts a strict defect.
 \end{proof}
 
 \subsection{The global ten-case decomposition}
@@ -786,7 +951,7 @@ The later ranges use the following exhaustive case decomposition.  Put
  \qquad
  \delta=\frac1{20001}+\frac1{\TwentyMillion}.
 \]
-The number $g_N$ is an exact cardinality cap, and
+The number $g_N$ counts intervals of length 20001 covering the integers from 1 to the endpoint in order, allowing a shorter last interval, and
 $g_N/N\leq\delta$ for $N\geq\TwentyMillion$.  A class containing more than
 $g_N$ points has two points at distance at most $20000$ and, since
 $g_N\geq2$, a third distinct point.  Call the resulting triple
@@ -796,6 +961,46 @@ or a point outside the cell can replace the third member and make the triple
  generic.  Hence, if no generic triple exists, the entire valuation class lies
  in one residue class modulo $9$.
 
+\paragraph{The degree estimate at cutoff 19.}
+If $N\geq\TwentyMillion$, each residual pivot has more than
+$(5569/250000)N$ squarefree neighbours in \emph{each} base.
+To prove this, take the first $\lfloor N/25\rfloor$ terms $x=r+25t$.
+Exclude one residue of $t$ modulo $p^2$ for each $p$ in
+\[
+ I_o=\{2,3,7,11,13,17,19\},\qquad I_e=I_o\setminus\{2\},
+\]
+using $I_o$ for odd $b$ and $I_e$ for even $b$. If $p\mid b$,
+the event is empty and one may exclude an arbitrary class.
+For $J\subseteq I$ the simultaneous exclusions form one class modulo
+$\prod_{p\in J}p^2$. Inclusion--exclusion through triples gives a
+lower bound on the survivors, since a point hit $h\geq1$ times receives
+$1-h+\binom h2-\binom h3=-\binom{h-1}3\leq0$.
+Each nonempty intersection has counting error less than one.
+Hence at least $\alpha_I\lfloor N/25\rfloor-e_I$ values survive, with
+\[
+ \alpha_I=\sum_{\substack{J\subseteq I\\ |J|\leq3}}(-1)^{|J|}
+              \prod_{p\in J}p^{-2},\qquad
+ e_I=\sum_{j=1}^3\binom{|I|}j.
+\]
+The two triples $(\alpha_I,e_I,d)$, with $d$ from \eqref{eq:mixroots}, are
+\[
+ \left(\frac{1203917131975}{1881679721922},63,6\right),\qquad
+ \left(\frac{267544043986}{313613286987},41,5\right).
+\]
+The square $5^2$ is impossible as before. Subtract the remaining events
+using the cutoff-19 version of \eqref{eq:mixroots}. Both rows satisfy
+\[
+ \frac{\alpha_I}{25}-\frac{\alpha_I+e_I}{\TwentyMillion}
+ -\frac{\tau_{19}}{25}-\frac{\rho_7}{d}>\frac{5569}{250000},
+\]
+which proves the claim. In a strict defect the subtraction in
+Corollary~\ref{cor:uniform-mixed-residual} therefore gives
+\[
+ |\RN(B)|>\left(\frac{2\cdot5569}{250000}-\frac1{25}\right)N-1
+ =0.004552N-1>0.0045N.
+\]
+This is the degree input used by \code{TailTwentyMillionDegree19.lean}.
+
 \begin{lemma}[Ten-case decomposition]\label{lem:global-ten-branch-allocation}
 Let $N\geq\TwentyMillion$ and suppose that $B$ is a compatible outside set
 with a strict Hall defect.  Then one of the ten cases in
@@ -803,31 +1008,39 @@ Table~\ref{tab:ten-branch-structure} applies.
 \end{lemma}
 
 \begin{proof}
-The uniform cutoff-$19$ degree theorem strengthens the mixed-residual estimate
-to $0.0045N<|\RN(B)|$.  Inspect $E_1,E_2,E_3$ in order.  If the current class
-has more than $g_N$ members, the preceding close-triple and mod-$9$
- dichotomy gives one of its two cases.  Otherwise the class has cardinality at
- most $g_N$.  If all three even classes satisfy this bound, the remaining
- residual elements lie in the two odd classes.  When both odd classes are
- nonempty, the pigeonhole principle on intervals of length $460$ gives a pair
- at distance at most $459$; when only one odd class remains, intervals of
- length $230$ give a pair at distance at most $229$.  Adding a third point and
- applying the same mod-$9$ dichotomy gives the final four cases.  These
- alternatives exhaust all five valuation classes.
+Inspect $E_1,E_2,E_3$ in order. Stop at the first class larger than
+$g_N$ and apply the close-pair argument above. Otherwise the odd
+classes together contain more than $(0.0045-3\delta)N$ elements. Since
+\[
+ 0.0045-3\delta > \frac1{230}+\frac2{\TwentyMillion},
+\]
+their union has more than $2\lceil N/460\rceil$ and more than
+$\lceil N/230\rceil$ elements.
+
+If both odd classes occur, the larger has two members at distance at most $459$,
+by dividing $[1,N]$ into intervals of length 460, with a possible shorter
+last interval. Take the third member from the \emph{other} odd class.
+If the pair agrees modulo 9, choose a member outside that residue whenever
+possible. Failure forces the entire other class into that cell, while the
+class supplying the pair remains unrestricted.
+If only one odd class occurs, use intervals of length 230 to obtain a
+pair at distance at most $229$. There is a third member, and the same
+choice either gives a generic triple or forces that whole class into
+one cell. These are the four odd alternatives.
 \end{proof}
 
+For diagonal counting extend the class restrictions to all candidates
+$x\in[1,N]\setminus(\CN\cup\DN)$ with $x^2+1$ nonsquarefree.
 The last column of Table~\ref{tab:ten-branch-structure} specifies the
 valuation and residue restrictions on the diagonal candidates used to bound
 $D_\beta$.  Put $V=E_3\cup O_1\cup O_3$, and write $E_i(c)$ and $O_i(c)$
-for the indicated mod-$9$ cell in the corresponding class.  The eight
-selectors are: all residual candidates; $E_1(c)\cup E_2\cup V$; $V$;
-$E_2(c)\cup V$; $O_1\cup O_3$; one whole odd class together with one cell
-in the other; one odd class; and one cell in one odd class.  In particular,
-concentrating the pivot class does not discard the other retained classes.
+for the indicated mod-$9$ cell in the corresponding class.  The eight selections are listed in the appendix.
+In particular, concentrating the pivot class does not discard the
+other retained classes.
 The entry $j\delta$ accounts for at most $j$ even classes satisfying the
 preceding size bounds.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \footnotesize
 \renewcommand{\arraystretch}{1.12}
@@ -837,13 +1050,13 @@ preceding size bounds.
 \midrule
 $E_1$ generic & close triple in $E_1$, not constant mod $9$ & all residual points\\
 $E_1$ common & all of $E_1$ lies in one mod-$9$ cell $c$ & $E_1(c)\cup E_2\cup V$\\
-$E_2$ generic & $|E_1|\leq g_N$; generic triple in $E_2$ & all residual points\\
-$E_2$ common & $|E_1|\leq g_N$; all of $E_2$ lies in one cell $c$ & $E_2(c)\cup V$, plus $\delta$\\
-$E_3$ generic & $|E_1|,|E_2|\leq g_N$; generic triple in $E_3$ & $V$, plus $2\delta$\\
+$E_2$ generic & $|E_1|\leq g_N$, generic triple in $E_2$ & all residual points\\
+$E_2$ common & $|E_1|\leq g_N$, all of $E_2$ lies in one cell $c$ & $E_2(c)\cup V$, plus $\delta$\\
+$E_3$ generic & $|E_1|,|E_2|\leq g_N$, generic triple in $E_3$ & $V$, plus $2\delta$\\
 $E_3$ common & same, with all of $E_3$ in one cell & $V$, plus $2\delta$\\
-two odd, generic & all even classes have size $\leq g_N$; generic odd triple & $O_1\cup O_3$, plus $3\delta$\\
-two odd, common & same, with the relevant odd class in one cell & the other odd class and that cell, plus $3\delta$\\
-one odd, generic & all even classes are small; the other odd class is empty & remaining odd class, plus $3\delta$\\
+two odd, generic & all even classes have size $\leq g_N$, generic odd triple & $O_1\cup O_3$, plus $3\delta$\\
+two odd, common & same, third point from a class in one cell & pair-supplying class and that cell, plus $3\delta$\\
+one odd, generic & all even classes are small, the other odd class is empty & remaining odd class, plus $3\delta$\\
 one odd, common & same, with the remaining odd class in one cell & that common cell, plus $3\delta$\\
 \bottomrule
 \end{tabularx}
@@ -862,13 +1075,63 @@ The Hall inequality holds for
 \begin{proof}
  Lemma~\ref{lem:global-ten-branch-allocation} gives one of the ten cases in
  Table~\ref{tab:ten-branch-structure}.
- The six even cases use finite cutoff $23$; the four odd cases use cutoff $19$.
- For the pivots selected in case $\beta$, the decomposition above gives
+ The six even cases use finite cutoff $23$ and the four odd cases use cutoff $19$.
+ Number the rows of Table~\ref{tab:ten-branch-structure} from
+1 to 10 and use $L=\TwentyMillion$. For row $i$ let $(a_i,j_i,f_i,r_i)$
+be the integers in Table~\ref{tab:complete-ten}. The bounds are
 \[
- \frac{|H_N(B)|}{N}\leq T_\beta,
+ D_i=a_i/10^9+j_i\delta,\qquad F_i=f_i/10^6,\qquad
+ Q_i=3\tau_z/25+r_i/(2\cdot10^9).
 \]
-where $T_\beta=D_\beta+F_\beta+Q_\beta$.  To make the normalization and strict
-margin explicit, we display one complete comparison.  Consider the case in
+Here $z$ is the row's prime cutoff. The following computer-assisted
+steps connect the selected pivots to these three numbers.
+\begin{enumerate}
+\item After the $j_i$ small classes have been set aside, the residual
+lies in the indicated diagonal selection. Counting only numbers whose
+square plus one has a prime square divisor gives at most $a_iN/10^9$
+candidates. The uniform inequalities for all choices of residue cells
+are given in \code{TailPaperTwentyMillionDiagonal.lean} via
+\code{TailTwentyMillionPaperDiagonalBridge.lean}. The grid there
+bounds the count throughout the interval. A discarded class contributes
+at most $g_N/N\leq\delta$ after normalization.
+\item For each of the two progressions write $x=b_0+25t$.
+At prime $q\ne5$ each pivot $p$ forbids either no $t$ or the class
+$-(pb_0+1)(25p)^{-1}$ modulo $q^2$. Label each residue by
+the subset of the three pivots hit. At different primes combine
+labels by union and residues by the Chinese remainder theorem. The
+weight of a label of size $0,1,2,3$ is respectively $0,0,1/2,1$.
+For a combined residue $u\bmod m$, $0\leq u<m$,
+its count in $0\leq t<l$ is $\lfloor(l+m-1-u)/m\rfloor$.
+This describes the finite count including incomplete periods.
+Enlarging the base part to both full progressions gives an upper
+bound. The inequalities bounding the weighted sums by $Nf_i/10^6$
+for the permitted patterns, including endpoint errors, are in
+\code{TailTwentyMillionFinite23.lean} and
+\code{TailTwentyMillionOddFinite19Payment.lean}.
+\item Per pivot, medium primes cost at most $2N\tau_z/25$ plus
+two rounding errors per prime. The split $q>N/s$ uses
+$s=76,76,70,76$ for $E_1,E_2,E_3$ and odd pivots respectively.
+For high primes use $px+1=q^2m$ with $m\leq s^2$ and the two root
+equations of Proposition~\ref{prop:uniform-mixed-degree}. In an interval
+of length $l$, spacing permits at most
+$1+l/(2m_0\lfloor N/s\rfloor)$ occurrences per root class of quotient
+$m_0$. The high counts and rounding errors together, summed over the
+three pivots and both bases, are bounded by $Nr_i/10^9$.
+The precise rows and their application are in
+\code{TailTwentyMillionRootTypes.lean},
+\code{TailTwentyMillionRootActualRows.lean} and
+\code{TailTwentyMillionActualTail.lean}. In the even cases the prime
+count for cutoff 19 also covers rounding errors at cutoff 23.
+The factor $1/2$ in \eqref{eq:mixed-half-decomposition} gives $Q_i$.
+\end{enumerate}
+The construction in \code{TailTwentyMillionKernelClose.lean} takes
+the triple supplied by the case split, applies the finite and tail
+estimates to that same triple and adds the diagonal bound. Thus
+\[
+ |H_N(B)|/N\leq T_\beta,\qquad T_\beta=D_\beta+F_\beta+Q_\beta .
+\]
+ To make the normalization and strict
+margin explicit, we first evaluate the tightest case.  Consider the case in
 which $E_1$ has at most
  $g_N=\lfloor(N-1)/20001\rfloor+1$ elements and $E_2$ contains a triple that
 is not contained in one residue class modulo $9$.  Put
@@ -896,15 +1159,32 @@ Consequently
  &=\frac{75490557093924693317991}
  {7596668444022826249000000000}>0.
 \end{align*}
- The other nine cases differ only in the valuation classes already bounded, the
-diagonal subset from Table~\ref{tab:ten-branch-structure}, and the finite- and
-large-prime bounds.  Substituting their exact rational values proves, in every
-case,
-\[
- T_\beta<\frac1{25}-\frac7{25\cdot\TwentyMillion}
- \leq\frac1{25}-\frac7{25N}
-\]
-and hence contradicts the assumed Hall defect.
+For all ten cases let $m_i=\lfloor10^9(1/25-7/(25L)-T_i)\rfloor$.
+Substitution and integer division give the last column below.
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{rrrrrr}
+\toprule
+$i$ & $a_i$ & $j_i$ & $f_i$ & $r_i$ & $m_i$\\\midrule
+1 & 25289550 & 0 & 8685 & 8622089 & 702129\\
+2 & 19671796 & 0 & 12616 & 8622089 & 2388883\\
+3 & 25289550 & 0 & 8685 & 10006474 & 9937\\
+4 & 16158563 & 1 & 12616 & 10006474 & 5159876\\
+5 & 15806240 & 2 & 8685 & 12915119 & 7938829\\
+6 & 15806240 & 2 & 12616 & 12915119 & 4007829\\
+7 & 12646194 & 3 & 19420 & 10177869 & 1455610\\
+8 & 7027715 & 3 & 20878 & 10177869 & 5616089\\
+9 & 6323839 & 3 & 26643 & 10177869 & 554965\\
+10 & 705249 & 3 & 29459 & 10177869 & 3357555\\
+\bottomrule
+\end{tabular}
+\caption{All comparisons at twenty million. The last column rounds
+the positive margin down in units of $10^{-9}$.}
+\label{tab:complete-ten}
+\end{table}
+The smallest $m_i$ is $9937$, in row 3.
+Thus $T_i<1/25-7/(25L)\leq1/25-7/(25N)$ for every row,
+contradicting the strict defect.
 \end{proof}
 
 \section{Intermediate-scale Hall bounds}
@@ -918,7 +1198,8 @@ The Hall inequality holds for
 \end{theorem}
 
 \begin{proof}
-The interval is divided into the six half-open blocks with endpoints
+The appendix displays the diagonal and root inputs for every block,
+and the smallest of its ten margins. The interval is divided into the six half-open blocks with endpoints
 \[
  40,\ 50,\ 70,\ 80,\ 100,\ 150,\ 200
 \quad\text{million}.
@@ -933,8 +1214,9 @@ $F_\beta$, in the order of Table~\ref{tab:ten-branch-structure}, are
 \]
 The term $Q_\beta$ uses cutoff $23$ in the six even cases and cutoff $19$
 in the four odd cases, together with the transformed-root bound for the
-current block.  These are uniform inequalities for every $N$ in the block:
- the residue counts and fibre-spacing theorem give the first inequality in
+current block. The high-prime split in all six blocks is $p>N/55$. These bounds hold for every $N$ in the block.
+ \code{TailFortyMillionKernelClose.lean} applies the blockwise
+ diagonal, finite and root estimates to give the first inequality in
  \eqref{eq:branch-budget} uniformly throughout the block.  The
 final rational comparison is made at the lower endpoint $L$, after which the
 monotonicity of $1/25-7/(25N)$ gives the result throughout the block.  Hence
@@ -957,14 +1239,37 @@ The four subintervals have endpoints
 \]
 and transformed-root splits $75,85,100,125$, respectively.  Thus the
 large-prime threshold is $p>N/s$ with $s$ equal to the listed split, and the
-complementary quotient is at most $s^2$.  The normal and mod-$5$-twisted
-cases use, respectively, the integers in $[1,s^2]$, with division by $5$ in
-the twisted case, that satisfy the nonzero quadratic-residue conditions
-forced by the prime divisors of the pivot.  The fibre-spacing argument following
- \eqref{eq:transformed-root} converts their exact cardinalities into a root
- bound for each subinterval.
-
- Lemma~\ref{lem:global-ten-branch-allocation} gives one of the same ten
+complementary quotient is at most $s^2$.  For each base and pivot, take the ordinary equation or the
+equation divided by 5 from Proposition~\ref{prop:uniform-mixed-degree}.
+Let $k=|S(b)|$. Since $N<2\cdot10^9$, the product test of
+Lemma~\ref{lem:pure-global-high} gives $k\leq8$. The certificate retains
+the first $k-1$ support primes when $k>0$, using the last prime to
+certify that an extension is possible. For $k=0$ the list is empty.
+It bounds a covering set $S$ of possible quotients in the chosen equation,
+using $m$ here for the quotient after any division by 5.
+Write $K$ for the entry of \code{rootTarget} in
+\code{TailHybridPaperRootData.lean} indexed by the interval and $k$.
+The two bounds used in \code{TailHybridPaperRootHighCount.lean} are
+\[
+ |S|\leq K,\qquad \sum_{m\in S}\frac1m\leq 4+K/3026.
+\]
+The first controls the cost of one point per root class. The second
+controls additional points at spacing at least $2m\lfloor N/s\rfloor$,
+as after \eqref{eq:transformed-root}. Thus the high-prime count
+on one base is at most
+\[
+ 4\cdot 2^{k+1}\left(K+
+ \frac{\lfloor N/25\rfloor+2}{2\lfloor N/s\rfloor}
+             (4+K/3026)\right).
+\]
+For a pivot, add the bounds on both bases and the two rounding
+errors per intermediate prime. After division by $N$ the result is at
+most $R/3$ by \code{actualHybridPaperHighPoints} in
+\code{TailHybridPaperRootActualRows.lean}, where $R$ is the root
+bound for the interval below. Summing over the three pivots and
+applying the weight $1/2$ gives $R/2$ in addition to the reciprocal-square
+term $3\tau_z/25$.
+Lemma~\ref{lem:global-ten-branch-allocation} gives one of the same ten
  cases.  For a subinterval $\rho$ and case $\beta$, define
 \[
  T_{\rho,\beta}
@@ -977,12 +1282,10 @@ $Q_{\rho,\beta}$ uses the subinterval's transformed-root upper bound
 \[
  10^{-9}(9000000,\ 7700000,\ 6400000,\ 5000000).
 \]
- The finite sets consist exactly of the complementary quotients satisfying
- the displayed congruence conditions.  The equation $p^2m=bx+1$ and the prime
- divisors of $b$ show that every possible quotient belongs to the appropriate
- set; the spacing lemma then gives its contribution to the cardinality bound.
- Combining this with the
-diagonal and finite-prime estimates proves
+These four entries are the values of $R$ in increasing interval order.
+The appendix gives the eight diagonal inputs for each block.
+Applying the component bounds to the same branch as in
+\code{TailHybridKernelClose.lean} gives
 $|H_N(B)|/N\leq T_{\rho,\beta}$, and exact rational
 arithmetic gives
 \[
@@ -1013,15 +1316,16 @@ The half-open row endpoints are
  2,\ 2.3,\ 2.8,\ 4.2,\ 6,\ 12,\ 500
 \quad\text{billion}.
 \]
-The endpoints are contiguous, so every $N$ in the displayed range belongs
-to one half-open interval.  On that interval, the finite-prime cutoff fixes
-$F_\beta$, while the nonzero quadratic-residue restrictions and
- \eqref{eq:transformed-root} bound $Q_\beta$.  Every solution is first shown to
- belong to the corresponding finite list, after which the spacing theorem
- bounds each root fibre.  Lemma
-~\ref{lem:global-ten-branch-allocation} selects a case, and exact rational
-comparison puts $D_\beta+F_\beta+Q_\beta$ strictly below
-$1/25-7/(25N)$.  Thus \eqref{eq:hall-defect} follows.
+All six intervals use the split $p>N/125$.
+The data in \code{HighQrFinalRows.lean} under the directory \code{GeneratedHybridPaperRootCoverage}
+give the diagonal and root entries in the appendix for lower endpoints
+$2000$ through $12000$ million. For each row the certified diagonal and
+transformed-root bounds apply throughout its interval. The assertion
+\code{CertifiedHighQrCompleteRow.hall} in \code{TailHighQrFiniteClose.lean}
+combines them with the finite counts for the ten cases. In particular
+the four root bounds may differ in a single interval. The least margin
+over the six intervals is at least $103615/10^9$. The endpoints are
+contiguous, so these inequalities give \eqref{eq:hall-defect}.
 \end{proof}
 
 \begin{theorem}[Unbounded high tail]\label{thm:unbounded-high-tail}
@@ -1032,40 +1336,61 @@ The Hall inequality holds for every
 \end{theorem}
 
 \begin{proof}
-Use split $120$, so large prime squares are those with $p>N/120$ and their
- complementary quotients satisfy $m\leq120^2$.  At the left endpoint,
-\[
- 840^4\leq\FiveHundredBillion\leq N.
-\]
-Consequently the factor
-$\bigl(\sqrt{\sqrt N}+1\bigr)/N$ in the root count is at most
- $841/840^4$.
- An explicit sieve over primes up to $47$, together with the quadratic-residue
- conditions and fibre spacing, gives the common transformed-root bound
-\[
- \frac{8062340}{10^9}.
-\]
- The eight diagonal upper bounds are
+Use split $120$, so the high primes exceed $N/120$ and $m\leq120^2$.
+Put $L=\FiveHundredBillion$. Since $840^4\leq\FiveHundredBillion\leq N$,
+the decreasing function $(N^{1/4}+1)/N$ is bounded by $841/840^4$.
+The analytic estimate in \code{TailHighVariableRootAnalytic.lean}
+uses the full quotient interval. Its prime-count estimate is anchored
+at $16\,000\,000$, with prime count at most $1091427$.
+The sieve uses the first $47$ primes, ending at $211$. Its density
+bound is $d=105272571449/10^{12}$ and its rounding bound is $12467221$
+(\code{TailPrimeAnchoredSieve.lean}). Thus with
+$e=1091427+12467221-16000000d$, write $A$ for the normalized bound
+on the high-prime count and intermediate-prime rounding errors for
+\emph{one} pivot, combining both bases. The root column of the appendix covers all three pivots. Indeed,
+\begin{align*}
+ A&=\frac{182}5\,120^2\frac{841}{840^4}
+   +2\left(\frac d{120}+\max(0,e/L)\right),\\
+ R&=\frac{8062340}{10^9},\qquad
+ R-3A=\frac{22802561627}{64312500000000000000}>0 .
+\end{align*}
+Thus $A<R/3$. In \code{TailHighVariableActualTail.lean} the three
+single-pivot bounds $2\tau_z/25+R/3$ are added and divided by two
+as in \eqref{eq:mixed-half-decomposition}. The resulting contribution
+is at most $3\tau_z/25+R/2$.
+For the diagonal estimates use the column order of the appendix.
+The eight bounds are
 \[
  10^{-9}(26005710,20944421,17208292,16649746,
- 13003280,7437057,6604680,917036),
+ 13003280,7437057,6604680,917036).
 \]
-The diagonal count for each of the eight subsets is periodic after imposing
- the selected small-prime congruences.  Grouping those congruences by their
- counting moduli gives
+Here are the inputs to the uniform estimate in
+\code{TailHighPieceWheelDiagonalTerminal.lean}. The splitting divisors
+$b$ in order are
 \[
  (1821,2892,2627,2295,3643,4590,3643,3643).
 \]
-For each diagonal subset, the relevant residue classes are counted modulo its
- displayed modulus; the associated reciprocal-square tail and endpoint
-term give the corresponding entry in the diagonal vector.  The split at
-$120$, together with the sieve over primes up to $47$ and the spacing inequality after
-\eqref{eq:transformed-root}, gives the common root bound.  Substitution in the
-ten case formulas puts every total below the target at
-$\FiveHundredBillion$.  The prime-count, reciprocal-square, fibre-spacing,
-and endpoint terms are all bounded by functions that do not increase after
-this endpoint.  Therefore the same inequalities apply for every larger $N$
-and rule out a strict Hall defect.
+The residue fractions $a$ for the eight selections are
+$(1,28/36,46/72,5/8,2/4,10/36,1/4,1/36)$ and the corresponding
+numbers $c$ of pieces are $(1,4,3,2,1,2,1,1)$. Set $P=1021020$,
+$u=92160$, $w=(L+1)/L$, and
+\[
+ W_b=\frac uP\left(\frac1b+\frac1L\right)
+       +\frac{2+u(P-u)/P}{L}.
+\]
+This wheel bounds the number of possible prime divisors congruent to 1 modulo 4.
+Take $h=(b+1)^2+1$ in the first four columns and
+$h=\lfloor(b+1)^2/8\rfloor+1$ in the last four, which restrict to odd
+candidates. The reciprocal-square, endpoint and large-square terms sum to
+\[
+ \frac{46}{25}aw\frac{1391}{100000}
+ +\frac{138}{25}cW_b
+ +\frac{hw}{41}\frac{841}{840^4}.
+\]
+Substitution gives at most the eight displayed bounds, respectively.
+The estimates use $L$ to dominate the decreasing endpoint errors
+for every $N\geq L$. Inserting the bounds in the ten rows leaves a
+margin of at least $265858/10^9$. This establishes the unbounded interval.
 \end{proof}
 
 \begin{theorem}[The range from two billion onward]\label{thm:formal-high-tail-close}
@@ -1131,52 +1456,214 @@ Theorem~\ref{thm:hall-equivalence}.
 \section{Formal verification}
 \label{sec:machine-proof}
 
-The proof has been formalized in Lean~4 with Mathlib.  The formal statement quantifies over every ordered pair
-$a,b\in A$, including $a=b$, and uses the same mod-$25$ progressions, Hall
-completion, residual set, valuation classes, interval endpoints, and rational
-bounds as the manuscript.  The final declaration is
+The machine proof establishes the bound for all $N$ directly.
+The formal source is
+\href{https://github.com/crabsatellite/erdos-848-squarefree-product/tree/011a0d98f54fb31953a8f0896b4555a70ae56b83}{the accompanying Lean~4 repository}
+(revision \code{011a0d98f54f}, software archive
+\href{https://doi.org/10.5281/zenodo.21816964}{10.5281/zenodo.21816964}).
+Module names here refer to the directory \code{lean4/Erdos848}.
+In \code{ProblemCore.lean} the hypothesis ranges over every ordered pair
+of members of a finite set of natural numbers in $[1,N]$. The conclusion
+bounds its size by the count in the same interval with remainder 7
+upon division by 25. The declaration
 \begin{center}\small
-\texttt{Erdos848.PaperGeneratedCertificateProvider.all\_N}.
+\texttt{Erdos848.PaperGeneratedCertificateProvider.all\_N}
 \end{center}
-Together with the formal sharpness result and the equivalence between the Hall
-and original formulations, it proves Theorem~\ref{thm:erdos-848-complete}.
-The accompanying theorem map records the formal declarations used in the final
-interval assembly.
+has this type for all natural $N$, including the empty interval $N=0$.
+It supplies the upper bound. Admissibility of the construction is
+\code{originalA7\_has\_property} in \code{SharpnessCore.lean}, and
+\eqref{eq:sharp-cardinality} converts the count to a floor.
 
-Finite searches are used only to produce explicit witnesses and finite lists.
-Within the formal proof these objects are ordinary data: general theorems
-verify prefix coverage, residue-class exhaustion, interval coverage,
-congruence restrictions, root-fibre bounds, and the exact rational
-inequalities.  The final kernel audit reports only
-\[
- \texttt{[propext, Classical.choice, Quot.sound]},
-\]
-the standard classical and quotient dependencies used by Lean and Mathlib.
+\paragraph{Checking the proof.}
+Use a clean Git checkout of the linked commit \code{011a0d98f54f}.
+The inventory and cache tools require Git metadata. Follow the
+\emph{Verification} section in its README from the repository root.
+For the source route, after checking the inventory and before running
+the bounded builder, execute \code{lake exe cache get} in \code{lean4}
+to obtain the pinned Mathlib dependencies. Return to the repository
+root for the builder and kernel checks.
+The software DOI archives the same \code{lean4} tree in an earlier
+package. The article in the repository predates this edition. The scripts are
+\code{build\_generated\_certificate.py} and \code{run\_kernel\_gates.py}.
+The builder limits
+concurrency to two workers and invokes Lean directly in the Lake
+environment. The Windows cache option uses the 75 shards of
+\href{https://github.com/crabsatellite/erdos-848-squarefree-product/releases/tag/v1.0.5-kernel}{v1.0.5-kernel}
+(about 32 GB compressed and 129 GB unpacked, before dependencies).
+Keep the pinned toolchain and dependency manifest.
 
-The version-independent Zenodo concept DOI for the formal archive is
-\href{https://doi.org/10.5281/zenodo.21750213}%
-{\nolinkurl{10.5281/zenodo.21750213}}.  The archive contains the theorem map,
-the pinned Lean toolchain and Mathlib dependency graph, the checked finite
-data, and the reproduction instructions.
+For a rebuild with Lake's project options, see
+\href{https://github.com/Paulee314/erdos848/blob/f6f65081210e2de072d7a33fe6ece9b702eca285/li-replay/patch.diff}{Lee's two-line patch}.
+It declares the bit widths explicitly in
+\code{TailGlobalMixedWordCountSound.lean} because the project disables
+implicit declaration of variables. Lee's
+\href{https://github.com/Paulee314/erdos848/tree/f6f65081210e2de072d7a33fe6ece9b702eca285/li-replay}{replay record}
+uses that change. The pinned source inventory applies to the unmodified
+files. The final module is \code{Erdos848.PaperGeneratedCertificateProvider}.
+In a file importing this module, the commands
+\begin{flushleft}\footnotesize\ttfamily
+\#check Erdos848.PaperGeneratedCertificateProvider.all\_N\\
+\#print axioms Erdos848.PaperGeneratedCertificateProvider.all\_N
+\end{flushleft}
+display the conclusion and its axiom dependencies. The recorded dependencies
+are \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+The entry point in \code{PublicationRoot.lean} takes numerical certificates.
+The final module supplies all five fields, covering the first even-case
+finite count, the ordinary and divided root equations, their combined
+bound and the finite high range. Thus no certificate is assumed as a
+hypothesis of the final theorem.
 
+\paragraph{Certificate entry points by result.} Each pair gives the module followed by the declaration. Add \code{.lean} to the module name.
+\begin{center}\footnotesize
+\begin{tabular}{@{}rl@{}}
+\toprule
+3 & \texttt{GeneratedFiveMillionPrefixTrace/Certificate}\\
+& \quad\texttt{colouringCertificate}\\
+5.3 & \texttt{TailR263Exhaustion}\\
+& \quad\texttt{fiveMillionR263BranchExhaustion\_kernel}\\
+5.4 & \texttt{TailTenMillionKernelExhaustion}\\
+& \quad\texttt{tenMillionKernelBranchExhaustion}\\
+5.6 & \texttt{TailTwentyMillionKernelClose}\\
+& \quad\texttt{erdos848TwentyMillionClose\_kernel}\\
+6.1 & \texttt{TailFortyMillionKernelClose}\\
+& \quad\texttt{erdos848FortyMillionClose\_kernel}\\
+6.2 & \texttt{TailHybridKernelClose}\\
+& \quad\texttt{erdos848PaperTwoHundredMillionToTwoBillionClose\_of\_certificates}\\
+7.1 & \texttt{TailHighQrFiniteClose}\\
+& \quad\texttt{HighQrFiniteCloseCertificate.close}\\
+7.2 & \texttt{TailHighUnboundedClose}\\
+& \quad\texttt{erdos848HighUnboundedClose}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Scope.}
+The finite inputs are part of the computer-assisted argument. The tables give the final rational comparisons conditional on
+these inputs. Lean establishes the underlying bounds. Some intermediate
+estimates have separate derivations in print and in Lean.
+For example, our direct support
+enumeration in Section~4 uses the diameter of the interval to simplify
+the spacing estimate. The formal proof uses a bound on reciprocal
+sums and a separate support enumeration to reach the same inequalities.
+The accompanying \code{check848.py} checks the Section~4 estimates, the cutoff-19 calculation, the two
+worked comparisons in Theorems~5.3 and~5.4, the appendix arithmetic
+and the unbounded constants. Run \code{python check848.py} alongside
+the English TeX file. The script compares the enumerated maxima and
+the tabulated rows with that file. The individual branch estimates
+in Theorems~5.3 and~5.4 use the Lean declarations listed above.
+
+\par
+\appendix
+\section{Numerical data for the ten cases}\label{app:numbers}
+
+The first column below gives $L$ in millions. Each block includes its
+lower endpoint and ends immediately before the next one. The last
+block is unbounded. For a row with label $l$, take $L=10^6 l$,
+$\delta_L=1/20001+1/L$. The entries $A$ through $H$ are upper
+bounds for the eight diagonal fractions multiplied by $10^9$.
+In order they refer to all candidates, $E_1(c)\cup E_2\cup V$,
+$E_2(c)\cup V$, $V$, both odd classes, one odd class together with
+one cell in the other, one odd class, and a single odd cell. All are
+restricted to diagonal candidates outside both base classes.
+
+\begin{center}\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{rrrrrrrrr}
+\toprule
+$l$ & $A$ & $B$ & $C$ & $D$ & $E$ & $F$ & $G$ & $H$\\\midrule
+20 & 25289550 & 19671796 & 16158563 & 15806240 & 12646194 & 7027715 & 6323839 & 705249\\
+40 & 25288306 & 19669629 & 16128739 & 15777662 & 12644928 & 7012150 & 6323387 & 704922\\
+50 & 25289177 & 19670398 & 16131931 & 15780966 & 12645934 & 7011784 & 6324212 & 705254\\
+70 & 25289195 & 19670557 & 16133338 & 15782486 & 12646195 & 7011939 & 6324677 & 705450\\
+80 & 25289763 & 19670912 & 16135253 & 15784499 & 12646399 & 7011866 & 6324905 & 706127\\
+100 & 25291155 & 19672482 & 16141797 & 15791002 & 12648139 & 7012439 & 6326632 & 707564\\
+150 & 25292702 & 19673898 & 16148259 & 15797585 & 12649812 & 7013162 & 6328282 & 709139\\
+200 & 25590324 & 20168539 & 16872533 & 16041224 & 12795680 & 7197027 & 6399705 & 722825\\
+300 & 25613263 & 20082644 & 16697367 & 16048295 & 12790938 & 7163320 & 6398197 & 721318\\
+500 & 25676337 & 20053210 & 16548570 & 16104173 & 12792225 & 7137947 & 6404223 & 727777\\
+1000 & 25805423 & 20154575 & 16623300 & 16229817 & 12806593 & 7137733 & 6419567 & 743132\\
+2000 & 26884751 & 23947557 & 19475963 & 18203668 & 13760714 & 8989887 & 7362114 & 1674470\\
+2300 & 26872271 & 23576322 & 19224313 & 18071603 & 13654517 & 8764104 & 7255917 & 1568272\\
+2800 & 27135480 & 23412443 & 19202796 & 18192449 & 13562850 & 8530074 & 7164250 & 1476605\\
+4200 & 27234987 & 22857080 & 18865723 & 18073666 & 13384283 & 8133218 & 6985683 & 1298039\\
+6000 & 27018604 & 23268839 & 19140047 & 18178056 & 13504470 & 8390840 & 7105870 & 1418226\\
+12000 & 26925425 & 23252487 & 19115407 & 18106966 & 13460034 & 8166070 & 7061434 & 1373789\\
+500000 & 26005710 & 20944421 & 17208292 & 16649746 & 13003280 & 7437057 & 6604680 & 917036\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the ten cases in Table~\ref{tab:ten-branch-structure}, respectively, set
+\begin{align*}
+ (a_i)&=(A,B,A,C,D,D,E,F,G,H),\\
+ (j_i)&=(0,0,0,1,2,2,3,3,3,3),\\
+ (r_i)&=(R_1,R_1,R_2,R_2,R_3,R_3,R_o,R_o,R_o,R_o).
+\end{align*}
+Use the $f_i$ in Table~\ref{tab:complete-ten} for every block. Take
+$z_i=23$ for $i\leq6$ and $z_i=19$ otherwise.
+For example, the fourth case pays for the small $E_1$ class, so
+its diagonal term is $C/10^9+\delta_L$. The third case keeps all
+candidates in the diagonal count and pays no additional term.
+
+\clearpage
+The first three root columns correspond to the three even classes,
+the fourth to odd pivots. Each is scaled by $10^9$ and enters the
+inequality with weight $1/2$. For each block compute
+\begin{align*}
+ t_i &= \frac{a_i}{10^9}+j_i\delta_L+\frac{f_i}{10^6}
+          +\frac{3\tau_{z_i}}{25}+\frac{r_i}{2\cdot10^9},\\
+ m &= \min_{1\leq i\leq10}
+ \left\lfloor 10^9\left(\frac1{25}-\frac7{25L}-t_i\right)\right\rfloor.
+\end{align*}
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{rrrrrr}
+\toprule
+$l$ & $R_1$ & $R_2$ & $R_3$ & $R_o$ & $m$\\\midrule
+20 & 8622089 & 10006474 & 12915119 & 10177869 & 9937\\
+40 & 9677836 & 9973185 & 10991872 & 10396089 & 27832\\
+50 & 9350108 & 9648325 & 10405463 & 9926965 & 189393\\
+70 & 8921868 & 9135839 & 9679089 & 9335765 & 445619\\
+80 & 8771555 & 8959044 & 9511773 & 9134226 & 533449\\
+100 & 8534837 & 8684996 & 9127671 & 8825297 & 669082\\
+150 & 8175215 & 8275070 & 8569448 & 8368371 & 872499\\
+200 & 9000000 & 9000000 & 9000000 & 9000000 & 212412\\
+300 & 7700000 & 7700000 & 7700000 & 7700000 & 839474\\
+500 & 6400000 & 6400000 & 6400000 & 6400000 & 1426400\\
+1000 & 5000000 & 5000000 & 5000000 & 5000000 & 1997315\\
+2000 & 4354261 & 4969143 & 6198908 & 4354261 & 247050\\
+2300 & 4748865 & 5283545 & 6352906 & 4748865 & 420983\\
+2800 & 5358689 & 5797891 & 6676294 & 5358689 & 268312\\
+4200 & 5635470 & 5928271 & 6513873 & 5635470 & 103615\\
+6000 & 5766356 & 5971317 & 6381238 & 5766356 & 219721\\
+12000 & 5659495 & 5761975 & 5966936 & 5659495 & 289503\\
+500000 & 8062340 & 8062340 & 8062340 & 8062340 & 265858\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every $m$ is positive. The final column is a lower bound on the margin
+in units of $10^{-9}$ for every $N$ in the block, since
+$1/25-7/(25N)$ increases with $N$.
 \section*{Disclosure and verification statement}
 
-During the preparation of this work, the author used an author-developed local
-implementation of the Proof Engine framework for AI-assisted mathematical
-research.  The implementation operates through replaceable AI-agent and
-harness components; the present work used multiple AI tools, including OpenAI
-Codex, within that implementation.  The framework is described in
-\emph{Proof Engine Infrastructure}~\cite{LiProofEngine2026}.  The author
-reviewed and edited the resulting material and assumes full responsibility for
-the definitions, statements, proofs, computations, citations, code, and
-exposition.
+The author used an author-developed local implementation of the
+Proof Engine framework for AI-assisted mathematical research
+\cite{LiProofEngine2026}. Its AI-agent and execution-harness components
+are replaceable. OpenAI Codex was among the AI agents used in the
+research, drafting and checking of the arguments. The author assumes
+responsibility for the definitions, statements, proofs, citations,
+code and exposition. The wider research programme is described at
+\href{https://crabresearch.com/research/mathematics}{Crab Research}.
 
 \section*{Acknowledgements}
-
 The author thanks the developers of Lean and Mathlib for the formalization
-environment.
-
+environment and Paul J. Lee for independently rebuilding and replaying
+the formal proof.
+\clearpage
 \bibliographystyle{plain}
 \bibliography{references}
 
+\par\medskip\noindent\footnotesize
+First archive, \href{https://doi.org/10.5281/zenodo.21701048}{30 July 2026}.
+Kernel-checked version, \href{https://doi.org/10.5281/zenodo.21783646}{4 August 2026}.
+Archive \mbox{\href{https://doi.org/10.5281/zenodo.21701047}{10.5281/zenodo.21701047}}.
 \end{document}

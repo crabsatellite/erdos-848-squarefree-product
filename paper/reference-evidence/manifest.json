@@ -9,39 +9,39 @@
       "source_artifact": {
         "metadata_file": "Erdos848Original/journal-page.meta.json",
         "artifact_file": "Erdos848Original/journal-page.html",
-        "text_file": "Erdos848Original/journal-page.text.txt",
+        "text_file": "Erdos848Original/source-view.txt",
         "artifact_type": "html",
         "sha256_raw_bytes": "1016c88442a05b0f7dda853b3400f4d4cb636e8c91be6abd2eaec974a9ef4759",
-        "sha256_text_view": "b0a7c6e847fc02736defa16ea3ddc04a9895287795187eff8d459ab70f409b66"
+        "sha256_text_view": "55cc05e309f2a3c993a2934a48ec666bec8eea253f198896bdf09f0ed04f8d07"
       },
       "checks": [
         {
           "id": "source_title",
-          "file": "Erdos848Original/journal-page.text.txt",
+          "file": "Erdos848Original/source-view.txt",
           "line_start": 1,
           "line_end": 2,
           "exact": "Some of my favourite problems in various branches of combinatorics\n| Le Matematiche"
         },
         {
           "id": "source_author",
-          "file": "Erdos848Original/journal-page.text.txt",
+          "file": "Erdos848Original/source-view.txt",
           "line_start": 26,
           "line_end": 26,
           "exact": "Paul Erdös"
         },
         {
           "id": "source_year",
-          "file": "Erdos848Original/journal-page.text.txt",
+          "file": "Erdos848Original/source-view.txt",
           "line_start": 32,
           "line_end": 32,
           "exact": "1993-12-01"
         },
         {
           "id": "claim_context",
-          "file": "Erdos848Original/journal-page.text.txt",
-          "line_start": 28,
-          "line_end": 28,
-          "exact": "At the meeting in Catania in 1989, I gave a talk entitled “On some of my favourite problems in graph theory and block designs”. I stated twenty problems where important new results have been found."
+          "file": "Erdos848Original/source-view.txt",
+          "line_start": 62,
+          "line_end": 63,
+          "exact": "Problem 23, p. 239 (second question), transcription with normalized mathematics\nAssume next that a_i a_j + 1 is never squarefree. This is satisfied if a_i = 7 (mod 25). Is this sequence maximal?"
         }
       ],
       "meta_checks": [
@@ -117,18 +117,18 @@
           "document_id": "default",
           "citation_ordinal": 1,
           "key": "Erdos848Original",
-          "context_sha256": "e0547c8e7fcce79340ed233c82ad7514dca0a8e23c6b1e2627194f63c33b7553",
+          "context_sha256": "da34537900afb3ef8dff2333e6774fc211d8f7a1122b851c7597d6618726b331",
           "source_check_id": "claim_context",
           "semantic_review": {
             "reviewer": "agent",
             "relation": "direct",
-            "support_reason": "The pinned journal record identifies Erdos's original problem article and its bibliographic provenance.",
+            "support_reason": "The journal record identifies the article. The second part of problem 23 on page 239 gives the shifted product condition and the class 7 modulo 25.",
             "semantic_match_reason": "The manuscript cites that article only when identifying the original extremal question and then states the problem explicitly.",
-            "scope_boundary": "The citation establishes source attribution; every mathematical formulation used later is restated and proved within the manuscript.",
-            "reviewed_context_sha256": "e0547c8e7fcce79340ed233c82ad7514dca0a8e23c6b1e2627194f63c33b7553",
-            "reviewed_source_check_sha256": "026f1f783fadadd91a06f40be60bd393a996b6ccdf67e05efe4f418cd7e64f67",
+            "scope_boundary": "The cited question supplies the construction. The diagonal convention is explicit in Sawhney and in this paper.",
+            "reviewed_context_sha256": "da34537900afb3ef8dff2333e6774fc211d8f7a1122b851c7597d6618726b331",
+            "reviewed_source_check_sha256": "a506f0d841ea023687d8170c6b7c3cfc68deed20846b2ec77481b4d9f76b6c18",
             "reviewed_artifact_sha256": "1016c88442a05b0f7dda853b3400f4d4cb636e8c91be6abd2eaec974a9ef4759",
-            "semantic_reset_sha256": "6ac9ab40aefb6efd7232f2befb8fd85b43fa4fc8137a9b2bbfdf9a6c491350ef"
+            "semantic_reset_sha256": "e7f2882ae37f57eb47f37696a6861e2fc1433564c05fe27b529802635f033afc"
           }
         }
       ]
@@ -231,7 +231,7 @@
           "document_id": "default",
           "citation_ordinal": 2,
           "key": "Sawhney848",
-          "context_sha256": "e0547c8e7fcce79340ed233c82ad7514dca0a8e23c6b1e2627194f63c33b7553",
+          "context_sha256": "da34537900afb3ef8dff2333e6774fc211d8f7a1122b851c7597d6618726b331",
           "source_check_id": "claim_context",
           "semantic_review": {
             "reviewer": "agent",
@@ -239,10 +239,10 @@
             "support_reason": "The pinned preprint states the same nonsquarefree-product problem and proves the 7 mod 25 extremal bound for all sufficiently large N, with a stability alternative involving 18 mod 25.",
             "semantic_match_reason": "The introduction attributes exactly this asymptotic extremal theorem and structural reduction to Sawhney.",
             "scope_boundary": "The source leaves its threshold unspecified and does not prove the all-N theorem claimed here.",
-            "reviewed_context_sha256": "e0547c8e7fcce79340ed233c82ad7514dca0a8e23c6b1e2627194f63c33b7553",
+            "reviewed_context_sha256": "da34537900afb3ef8dff2333e6774fc211d8f7a1122b851c7597d6618726b331",
             "reviewed_source_check_sha256": "877fe7c886946fc5afa86ba87a062e9b7755125d122f50fef9375f0df44016e0",
             "reviewed_artifact_sha256": "112deb12350ea812e5a8e140f2df00b72d2a848c5dc0d2000de738e948e637ba",
-            "semantic_reset_sha256": "f2c0a083660a2abb2a0dcb78a7919b761e063ad4e2c19703880d2aaf5201a553"
+            "semantic_reset_sha256": "141d533f74d1c53d3773699b977db962950201d93f2a0d26519f12028bf5aa33"
           }
         }
       ]
@@ -345,18 +345,18 @@
           "document_id": "default",
           "citation_ordinal": 3,
           "key": "Sothanaphan848",
-          "context_sha256": "e0547c8e7fcce79340ed233c82ad7514dca0a8e23c6b1e2627194f63c33b7553",
+          "context_sha256": "da34537900afb3ef8dff2333e6774fc211d8f7a1122b851c7597d6618726b331",
           "source_check_id": "claim_context",
           "semantic_review": {
             "reviewer": "agent",
             "relation": "direct",
             "support_reason": "The pinned preprint states the same extremal problem and the explicit threshold N >= 2.64 times 10^17.",
-            "semantic_match_reason": "The manuscript uses the citation solely for that explicit predecessor threshold and its quantitative inputs.",
+            "semantic_match_reason": "Only the predecessor threshold is invoked. The new proof does not assume its estimates.",
             "scope_boundary": "The source does not cover the range below its threshold or establish the present exact all-N result.",
-            "reviewed_context_sha256": "e0547c8e7fcce79340ed233c82ad7514dca0a8e23c6b1e2627194f63c33b7553",
+            "reviewed_context_sha256": "da34537900afb3ef8dff2333e6774fc211d8f7a1122b851c7597d6618726b331",
             "reviewed_source_check_sha256": "05765d8669b77bf3e1ce3147e769bb65f4535a05bfbe55e9e391c87402c8e244",
             "reviewed_artifact_sha256": "8162113a571dc2283fc77de1cdf36e7abf424eeec952aa27cf82a4f44b3a796f",
-            "semantic_reset_sha256": "ae4c11ce7b82fb779aade2feca5b2a681e4ac3c816ed8ad3a036d1dac8c43644"
+            "semantic_reset_sha256": "c0ab63b51566495ec6e606e3619f3c79b7be3c78c36afd0392d17b09883d4e65"
           }
         }
       ]
@@ -498,7 +498,7 @@
           "document_id": "default",
           "citation_ordinal": 4,
           "key": "RosserSchoenfeld",
-          "context_sha256": "c094641c8b37785821e6bdca964f725eb42d73380d2dd9dda4f511f9f915fd5d",
+          "context_sha256": "c49b2caa973025397fafcd648aaccb9ff5aa2b1188a803f81adead1ce80e51fa",
           "source_check_id": "claim_context",
           "semantic_review": {
             "reviewer": "agent",
@@ -506,10 +506,10 @@
             "support_reason": "The pinned source identifies Rosser and Schoenfeld's explicit estimates for prime-counting functions.",
             "semantic_match_reason": "The manuscript invokes an explicit prime-count estimate when bounding the endpoint contribution pi(N/26)/N.",
             "scope_boundary": "The source supports the prime-count input; the residue-class union bound and final numerical substitution remain part of this proof.",
-            "reviewed_context_sha256": "c094641c8b37785821e6bdca964f725eb42d73380d2dd9dda4f511f9f915fd5d",
+            "reviewed_context_sha256": "c49b2caa973025397fafcd648aaccb9ff5aa2b1188a803f81adead1ce80e51fa",
             "reviewed_source_check_sha256": "f3ab30a575841382e655e693dba76989c8a4f5b099235db9d024da0fb603a2c3",
             "reviewed_artifact_sha256": "8e37b06f82e09421bceb2502578c47b61469141f0287e6acedb70e01765ab556",
-            "semantic_reset_sha256": "e23ec6650ac2188653a4d7aa3c2fef0d0f9b10a74445075c0eb319b297512a2b"
+            "semantic_reset_sha256": "b33e772cfa8eba4554204e86fdbb7c71f428a9694e7b671da44e0dad9fa4a8b7"
           }
         }
       ]
@@ -620,20 +620,20 @@
       "citation_bindings": [
         {
           "document_id": "default",
-          "citation_ordinal": 4,
+          "citation_ordinal": 5,
           "key": "DusartPrimes",
-          "context_sha256": "c094641c8b37785821e6bdca964f725eb42d73380d2dd9dda4f511f9f915fd5d",
+          "context_sha256": "c49b2caa973025397fafcd648aaccb9ff5aa2b1188a803f81adead1ce80e51fa",
           "source_check_id": "claim_context",
           "semantic_review": {
             "reviewer": "agent",
-            "relation": "direct",
+            "relation": "background",
             "support_reason": "The pinned arXiv record identifies Dusart's explicit estimates for functions over primes without the Riemann hypothesis.",
-            "semantic_match_reason": "The manuscript cites it together with Rosser--Schoenfeld for the explicit prime-count input in the medium-prime bound.",
+            "semantic_match_reason": "Background on explicit prime estimates only. The numerical inequality used here comes from Rosser and Schoenfeld (3.6).",
             "scope_boundary": "The citation does not supply the Hall reduction or the paper's residue-class calculation.",
-            "reviewed_context_sha256": "c094641c8b37785821e6bdca964f725eb42d73380d2dd9dda4f511f9f915fd5d",
+            "reviewed_context_sha256": "c49b2caa973025397fafcd648aaccb9ff5aa2b1188a803f81adead1ce80e51fa",
             "reviewed_source_check_sha256": "7bb4aa1d624ec2a2bc9a256434ebda6896a3052ddcbcb765a36b0912ac527ce3",
             "reviewed_artifact_sha256": "8bd28a520ae513ae8205126af3a65b9171d5989ee654df2ae270f2844dfb002d",
-            "semantic_reset_sha256": "6b6328db7ce11eb9b771467ed9a1b67d8f98b25bd24ea7d2f561e81804cc7b39"
+            "semantic_reset_sha256": "570f7210f683d2c9413d667eb1b0afd02e073f0637a25ceb49b2cea28a843f79"
           }
         }
       ]
@@ -689,7 +689,7 @@
           "id": "meta_proof_engine_infrastructure_manuscript_final_url",
           "file": "LiProofEngine2026/proof-engine-infrastructure-manuscript.meta.json",
           "field": "final_url",
-          "exact": "file:///E:/Dev/OpenExecution/research-line/academic-papers/projects/proof-engine-infrastructure-internal/paper/proof_engine_infrastructure.tex"
+          "exact": "urn:sha256:a5d6549717fc5f9887cf2eb2394e34eafc50ae2bd1efd6953066fdfbc1a99c57"
         },
         {
           "id": "meta_proof_engine_infrastructure_manuscript_sha256_raw_bytes",
@@ -757,9 +757,9 @@
       "citation_bindings": [
         {
           "document_id": "default",
-          "citation_ordinal": 5,
+          "citation_ordinal": 6,
           "key": "LiProofEngine2026",
-          "context_sha256": "25fa241baffa7c10ed95d0de493899976ce2186d5dfa5e5686c98b1b8f85f9b4",
+          "context_sha256": "194ce1581304264426f87d5ef73d7652a40b2c1445e4acfe1e82a22c76d29385",
           "source_check_id": "claim_context",
           "semantic_review": {
             "reviewer": "agent",
@@ -767,10 +767,10 @@
             "support_reason": "The pinned manuscript describes the named author-developed Proof Engine framework for AI-assisted mathematical research.",
             "semantic_match_reason": "The disclosure cites it only to identify the framework within which replaceable AI tools were used.",
             "scope_boundary": "The citation is not used as evidence for the mathematical theorem; the author retains responsibility as stated.",
-            "reviewed_context_sha256": "25fa241baffa7c10ed95d0de493899976ce2186d5dfa5e5686c98b1b8f85f9b4",
+            "reviewed_context_sha256": "194ce1581304264426f87d5ef73d7652a40b2c1445e4acfe1e82a22c76d29385",
             "reviewed_source_check_sha256": "a8d614683dd115d7924a785b9e171caf7db37d6a50287cdb6cdca975d01e11ba",
             "reviewed_artifact_sha256": "6b53d87d8d7824f27fa49dc5b995e1b48a16d69a15d539605c22fc7b35ca990e",
-            "semantic_reset_sha256": "9985eaa3cf4e6ce5c61a11e75206b0aa2bc0fee8553fd2a6577b2f1dcc6613e4"
+            "semantic_reset_sha256": "ce2164c6dac20a2311026ef28dbee10d72a5f1b592e1ff054e03b36771655af1"
           }
         }
       ]
